@@ -1,4 +1,4 @@
-﻿// Dados técnicos detalhados de cada projeto do portfólio e dos 11 projetos de Cibersegurança (PT-BR, EN, ES)
+﻿// Dados técnicos detalhados de cada projeto do portfólio e dos 12 projetos de Cibersegurança (PT-BR, EN, ES)
 
 export const projectTechDetails = {
   35: {
@@ -1062,8 +1062,60 @@ export const projectTechDetails = {
   }
 };
 
-// 11 Projetos de Cibersegurança, Criptografia, Forense & DevSecOps (Universidade de Sevilha / Laboratórios Práticos)
+// 12 Projetos de Cibersegurança, Criptografia, Forense & DevSecOps (Universidade de Sevilha / Laboratórios Práticos)
 export const cyberProjectsData = [
+  {
+    id: "cyber-purple-lab",
+    code: "PURPLE-TEAM-12",
+    track: "cai",
+    badge: "Red/Purple Team & Forensics",
+    image: "/cyber-cases/purple-team-preview.svg",
+    reportPdf: null,
+    caseStudyUrl: "/cyber-cases/purple-team-blackbox.html",
+    stack: ["NIST SP 800-115", "MITRE ATT&CK", "Nmap / NSE", "tcpdump", "Nikto v2.6.1", "RPC / NFS Audit", "SUID PrivEsc", "Linux /proc Forensics", "auditd & nftables", "VirtualBox Air-Gapped Lab"],
+    "pt-br": {
+      title: "PurpleOps Lab — Pentest Black-Box Red Team & Correlação Forense Blue Team",
+      shortDesc: "Avaliação ofensiva black-box sem credenciais e triagem forense defensiva em rede VirtualBox isolada (192.168.56.0/24), mapeando 30 portas TCP, 4 achados Críticos/Altos (CVSS 9.8), escalada SUID e correlação /proc vs auth.log.",
+      scenario: "Execução ponta a ponta de um exercício Purple Team (Red Team Black-Box + Blue Team Forensics) em laboratório VirtualBox air-gapped (192.168.56.0/24) com zero credenciais prévias, seguindo a metodologia NIST SP 800-115 e mapeando cada TTP à matriz MITRE ATT&CK para demonstrar por que monitorar apenas /var/log/auth.log falha diante de RCE em serviços e escalada SUID.",
+      architecture: "Ciclo Purple Team em 5 estágios documentados com telemetria real sanitizada (Zero Credentials Exposed): 1) Descoberta e fingerprinting TCP passivo/ativo (nmap -sn, tcpdump TTL 64 / Win 5840 / MSS 1460, varredura completa das 65.535 portas); 2) Auditoria de superfície e vulnerabilidades (Nmap NSE, Nikto v2.6.1 com 31 achados HTTP, rpcinfo/showmount e SearchSploit); 3) Validação controlada de acesso inicial (distccd CVE-2004-2687, vsFTPd 2.3.4 CVE-2011-2523 e exportação NFS global / *); 4) Escalada local de privilégios via SUID /usr/bin/nmap v4.53 até euid=0(root) com leitura mascarada de /etc/shadow ([REDACTED_HASH]); 5) Triagem forense Blue Team correlacionando syslog, sockets TCP/4444, processo órfão PPid 1 e /proc/7799/fd com playbook priorizado P1/P2 e regras auditd/nftables.",
+      highlights: [
+        "Reconhecimento Black-Box air-gapped (0 rotas externas) identificando 30 serviços TCP expostos e fingerprinting passivo Linux 2.6 via tcpdump (TTL 64, Window 5840, MSS 1460).",
+        "Validação de 4 vulnerabilidades críticas/altas com pico CVSS v3.1 9.8: backdoor vsFTPd 2.3.4 (CVE-2011-2523), exportação NFS irrestrita / * (CWE-732), RCE não autenticado em distccd TCP/3632 (CVE-2004-2687, CVSS 9.3) e SUID /usr/bin/nmap (CWE-250, CVSS 7.8).",
+        "Escalada local de uid=1(daemon) para euid=0(root) via binário SUID /usr/bin/nmap v4.53, com verificação sanitizada de /etc/shadow mascarando hashes inline como [REDACTED_HASH].",
+        "Correlação forense Blue Team provando 0 alertas registrados em /var/log/auth.log (bypass completo de PAM), obtendo atribuição exata via syslog + socket TCP/4444 ESTABLISHED + processo órfão /usr/bin/perl (PPid: 1) + /proc/7799/fd apontando para /tmp/distcc_165f85cf.stderr (deleted).",
+        "Playbook de remediação priorizado (P1 <24h, P2 Hardening e Detecção Blue Team) com remoção de serviços vulneráveis, chmod u-s, migração de SO EOL, nftables default-deny e regras auditd para contas de serviço (uid < 1000)."
+      ],
+      metrics: "30 Serviços TCP Mapeados | 4 Achados Crít./Altos (Pico CVSS 9.8) | 0 Alertas em auth.log (Atribuição via /proc)"
+    },
+    "en": {
+      title: "PurpleOps Lab — Black-Box Red Team Intrusion & Blue Team Forensic Correlation",
+      shortDesc: "Zero-credentials black-box offensive assessment and defensive forensic triage inside an air-gapped VirtualBox lab (192.168.56.0/24), mapping 30 TCP services, 4 Critical/High findings (CVSS 9.8), SUID PrivEsc, and /proc vs auth.log correlation.",
+      scenario: "End-to-end Purple Team exercise (Black-Box Red Team + Blue Team Forensics) inside an isolated VirtualBox internal network (192.168.56.0/24) with zero prior credentials, following NIST SP 800-115 and mapping every TTP to MITRE ATT&CK to demonstrate why monitoring only /var/log/auth.log misses service RCE and SUID privilege escalation.",
+      architecture: "5-stage Purple Team lifecycle backed by real sanitized telemetry (Zero Credentials Exposed): 1) Passive/active reconnaissance (nmap -sn, tcpdump TTL 64 / Win 5840 / MSS 1460, full 65,535-port sweep); 2) Vulnerability & configuration auditing (Nmap NSE, Nikto v2.6.1 reporting 31 HTTP items, rpcinfo/showmount, SearchSploit); 3) Controlled initial access validation (distccd CVE-2004-2687, vsFTPd 2.3.4 CVE-2011-2523, unrestricted NFS / * export); 4) Local privilege escalation via SUID /usr/bin/nmap v4.53 to euid=0(root) with sanitized /etc/shadow verification ([REDACTED_HASH]); 5) Blue Team forensic triage correlating syslog, TCP/4444 sockets, orphaned PPid 1 processes, and /proc/7799/fd alongside a prioritized P1/P2/auditd/nftables remediation playbook.",
+      highlights: [
+        "Air-gapped black-box reconnaissance (zero external routing) mapping 30 exposed TCP services and passive Linux 2.6 TCP fingerprinting via tcpdump (TTL 64, Window 5840, MSS 1460).",
+        "Validated 4 Critical/High findings peaking at CVSS v3.1 9.8: vsFTPd 2.3.4 supply-chain backdoor (CVE-2011-2523), unrestricted NFS root export / * (CWE-732), unauthenticated distccd RCE on TCP/3632 (CVE-2004-2687, CVSS 9.3), and SUID /usr/bin/nmap (CWE-250, CVSS 7.8).",
+        "Local privilege escalation from uid=1(daemon) to euid=0(root) via legacy SUID /usr/bin/nmap v4.53, confirming /root access and sanitized /etc/shadow reads with inline [REDACTED_HASH] masking.",
+        "Blue Team forensic correlation proving 0 events logged in /var/log/auth.log (full PAM bypass), achieving exact attribution through syslog + TCP/4444 ESTABLISHED sockets + orphaned /usr/bin/perl (PPid: 1) + /proc/7799/fd pointing to /tmp/distcc_165f85cf.stderr (deleted).",
+        "Prioritized remediation playbook (P1 <24h, P2 Hardening, Blue Team Detection) covering service purging, chmod u-s, EOL OS migration, default-deny nftables firewalling, and auditd SIEM alerting for service accounts (uid < 1000)."
+      ],
+      metrics: "30 TCP Services Mapped | 4 Critical/High Findings (Peak CVSS 9.8) | 0 auth.log Alerts (/proc Attribution)"
+    },
+    "es": {
+      title: "PurpleOps Lab — Pentest Black-Box Red Team y Correlación Forense Blue Team",
+      shortDesc: "Evaluación ofensiva black-box sin credenciales y triaje forense defensivo en laboratorio VirtualBox aislado (192.168.56.0/24), mapeando 30 servicios TCP, 4 hallazgos Críticos/Altos (CVSS 9.8), escalada SUID y correlación /proc vs auth.log.",
+      scenario: "Ejercicio integral Purple Team (Red Team Black-Box + Blue Team Forensics) ejecutado en una red interna aislada de VirtualBox (192.168.56.0/24) sin credenciales previas, siguiendo NIST SP 800-115 y mapeando cada TTP a MITRE ATT&CK para demostrar por qué monitorizar solo /var/log/auth.log no detecta RCE en servicios ni escaladas SUID.",
+      architecture: "Ciclo Purple Team en 5 fases con telemetría real sanitizada (Cero Credenciales Expuestas): 1) Reconocimiento pasivo y activo (nmap -sn, tcpdump TTL 64 / Win 5840 / MSS 1460, escaneo completo de 65.535 puertos); 2) Análisis de vulnerabilidades y superficie (Nmap NSE, Nikto v2.6.1 con 31 hallazgos HTTP, rpcinfo/showmount y SearchSploit); 3) Validación controlada de acceso inicial (distccd CVE-2004-2687, vsFTPd 2.3.4 CVE-2011-2523 y exportación NFS global / *); 4) Escalada local de privilegios vía SUID /usr/bin/nmap v4.53 hasta euid=0(root) con verificación enmascarada de /etc/shadow ([REDACTED_HASH]); 5) Triaje forense Blue Team correlacionando syslog, sockets TCP/4444, proceso huérfano PPid 1 y /proc/7799/fd junto a un playbook priorizado P1/P2 y reglas auditd/nftables.",
+      highlights: [
+        "Reconocimiento black-box air-gapped (sin salida a Internet) mapeando 30 servicios TCP expuestos y fingerprinting TCP pasivo Linux 2.6 con tcpdump (TTL 64, Window 5840, MSS 1460).",
+        "Validación de 4 hallazgos críticos/altos con pico CVSS v3.1 de 9.8: puerta trasera vsFTPd 2.3.4 (CVE-2011-2523), exportación NFS raíz irrestricta / * (CWE-732), RCE sin autenticación en distccd TCP/3632 (CVE-2004-2687, CVSS 9.3) y SUID /usr/bin/nmap (CWE-250, CVSS 7.8).",
+        "Escalada local de privilegios desde uid=1(daemon) hasta euid=0(root) mediante binario SUID /usr/bin/nmap v4.53, verificando acceso a /root y lectura sanitizada de /etc/shadow con hashes enmascarados como [REDACTED_HASH].",
+        "Correlación forense Blue Team demostrando 0 alertas registradas en /var/log/auth.log (evasión total de PAM), logrando atribución exacta mediante syslog + socket TCP/4444 ESTABLISHED + proceso huérfano /usr/bin/perl (PPid: 1) + /proc/7799/fd apuntando a /tmp/distcc_165f85cf.stderr (deleted).",
+        "Playbook de remediación priorizado (P1 <24h, P2 Bastionado y Detección Blue Team) con purga de servicios vulnerables, chmod u-s, migración de SO EOL, firewall nftables default-deny y reglas auditd para cuentas de servicio (uid < 1000)."
+      ],
+      metrics: "30 Servicios TCP Mapeados | 4 Hallazgos Crít./Altos (Pico CVSS 9.8) | 0 Alertas en auth.log (Atribución /proc)"
+    }
+  },
   {
     id: "cyber-pai4",
     code: "DEVSECOPS-01",

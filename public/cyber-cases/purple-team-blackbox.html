@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PurpleOps Lab — Red Team &amp; Blue Team Forensic Case Study | Leonardo de Carvalho</title>
+  <meta name="description" content="Red Team Black-Box Intrusion & Blue Team Forensic Correlation Case Study inside an air-gapped VirtualBox lab (NIST SP 800-115 & MITRE ATT&CK)." />
+  <meta property="og:title" content="PurpleOps Lab — Red Team & Purple Team Case Study | Leonardo de Carvalho" />
+  <meta property="og:description" content="End-to-end Black-Box offensive assessment and Blue Team /proc forensic correlation with sanitized telemetry and prioritized remediation playbook." />
+  <meta property="og:image" content="https://devleocarvalho.vercel.app/logo1.png" />
+  <meta property="og:type" content="article" />
+  <link rel="icon" type="image/png" href="/logo1.png" />
+  <link rel="shortcut icon" href="/logo1.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/logo1.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.add('light-mode');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg-0: #060913;
+      --bg-1: #0c1222;
+      --bg-2: #111a2e;
+      --glass: rgba(15, 23, 42, 0.76);
+      --header-bg: rgba(6, 9, 19, 0.86);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --heading: #f8fafc;
+      --muted: #94a3b8;
+      --red: #f43f5e;
+      --red-glow: rgba(244, 63, 94, 0.25);
+      --blue: #38bdf8;
+      --blue-glow: rgba(56, 189, 248, 0.22);
+      --purple: #a855f7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --code-bg: rgba(148, 163, 184, 0.14);
+      --table-head-bg: rgba(15, 23, 42, 0.85);
+      --hero-grad: linear-gradient(120deg, #ffffff 10%, #38bdf8 55%, #f43f5e 100%);
+      --mono: 'Cascadia Mono', 'Fira Code', Consolas, monospace;
+      --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html.light-mode,
+    body.light-mode {
+      --bg-0: #f8fafc;
+      --bg-1: #ffffff;
+      --bg-2: #f1f5f9;
+      --glass: rgba(255, 255, 255, 0.92);
+      --header-bg: rgba(248, 250, 252, 0.92);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #1e293b;
+      --heading: #0f172a;
+      --muted: #475569;
+      --red: #e11d48;
+      --red-glow: rgba(225, 29, 72, 0.18);
+      --blue: #0284c7;
+      --blue-glow: rgba(2, 132, 199, 0.16);
+      --purple: #7c3aed;
+      --green: #059669;
+      --amber: #d97706;
+      --code-bg: rgba(15, 23, 42, 0.07);
+      --table-head-bg: #eef2ff;
+      --hero-grad: linear-gradient(120deg, #0f172a 10%, #0284c7 58%, #e11d48 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-0);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Animated Cyber Network Background */
+    #cyber-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    body.light-mode #cyber-canvas { opacity: 0.28; }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .back-portfolio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .back-portfolio-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      transform: translateX(-2px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      font-size: 0.9rem;
+      color: var(--heading);
+    }
+    .brand-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--blue); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover {
+      border-color: var(--blue);
+      color: var(--heading);
+    }
+    .ctrl-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .lang-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 44px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding-top: 36px; }
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(1.95rem, 4vw, 3.05rem);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 16px;
+      background: var(--hero-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      margin-bottom: 24px;
+      max-width: 650px;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill.red { border-color: rgba(244, 63, 94, 0.45); color: #fda4af; }
+    .pill.blue { border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+    .pill.green { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .pill.purple { border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
+    body.light-mode .pill.red { color: #be123c; background: #fff1f2; }
+    body.light-mode .pill.blue { color: #0369a1; background: #f0f9ff; }
+    body.light-mode .pill.green { color: #047857; background: #ecfdf5; }
+    body.light-mode .pill.purple { color: #6d28d9; background: #f5f3ff; }
+
+    /* KPI Card Stack */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    }
+    .kpi-num {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Sections */
+    section {
+      margin-top: 60px;
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .sec-head h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--heading);
+    }
+    .sec-tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .card h3 { color: var(--heading); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Interactive Kill Chain */
+    .chain-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .chain-steps { grid-template-columns: repeat(2, 1fr); } }
+    .step-btn {
+      text-align: left;
+      cursor: pointer;
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+      transition: all 0.22s;
+    }
+    .step-btn:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .step-btn.active {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.16), var(--bg-1));
+      border-color: var(--red);
+      box-shadow: 0 0 22px var(--red-glow);
+    }
+    .step-btn.active.defense {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), var(--bg-1));
+      border-color: var(--green);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
+    }
+    .step-num { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .step-title { font-weight: 700; font-size: 0.92rem; margin: 4px 0; color: var(--heading); }
+    .step-mitre { font-family: var(--mono); font-size: 0.72rem; color: var(--blue); }
+
+    .stage-detail-title { margin-bottom: 8px; font-size: 1.1rem; color: var(--heading); }
+    .stage-detail-text { color: var(--muted); margin-bottom: 14px; font-size: 0.93rem; }
+    .stage-detail-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Findings Cards */
+    .finding {
+      border-left: 4px solid var(--red);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .finding:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+    }
+    .finding.high { border-left-color: var(--amber); }
+    .finding-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .finding-desc { color: var(--muted); font-size: 0.9rem; }
+    .cvss-badge {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .cvss-crit { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+    .cvss-high { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+    body.light-mode .cvss-crit { color: #be123c; background: #ffe4e6; }
+    body.light-mode .cvss-high { color: #b45309; background: #fef3c7; }
+    .finding-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+    }
+
+    /* Bar Chart */
+    .bar-row { margin-bottom: 14px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0;
+      transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Terminal Log Viewer */
+    .term-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--blue); color: var(--heading); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--blue);
+      color: var(--heading);
+    }
+    .terminal {
+      background: #050811;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+    .term-bar {
+      background: #0f172a;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+    .term-dots { display: flex; gap: 6px; }
+    .term-dots span { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .term-body {
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      color: #cbd5e1;
+      max-height: 380px;
+    }
+    .hl-cmd { color: #38bdf8; font-weight: 700; }
+    .hl-crit { color: #fb7185; font-weight: 700; background: rgba(244, 63, 94, 0.14); padding: 0 4px; border-radius: 3px; }
+    .hl-ok { color: #34d399; font-weight: 700; }
+    .hl-warn { color: #fbbf24; font-weight: 700; }
+    .hl-dim { color: #64748b; }
+
+    /* Blue Team Comparison Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--blue);
+      background: var(--table-head-bg);
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: var(--heading);
+    }
+
+    /* Mitigation Filter */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .mit-item {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mit-item.hidden { display: none; }
+    .mit-desc { color: var(--muted); font-size: 0.86rem; margin-top: 6px; }
+    .mit-cmd { align-self: center; white-space: nowrap; }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 28px 24px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    footer a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <canvas id="cyber-canvas"></canvas>
+
+  <header>
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="/#projects" class="back-portfolio-btn">
+          <i class="fas fa-arrow-left"></i>
+          <span data-i18n="backPortfolio">Voltar ao Portfólio</span>
+        </a>
+        <div class="brand">
+          <img src="/logo1.png" alt="Leo de Carvalho" class="brand-logo" />
+          <span class="brand-dot"></span>
+          <span>OFFSEC // PURPLE TEAM LAB</span>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#killchain" data-i18n="navKillChain">Kill Chain</a>
+        <a href="#analytics" data-i18n="navMetrics">Métricas</a>
+        <a href="#findings" data-i18n="navFindings">Achados</a>
+        <a href="#logs" data-i18n="navLogs">Inspetor de Logs</a>
+        <a href="#blueteam" data-i18n="navBlueTeam">Blue Team</a>
+        <a href="#mitigation" data-i18n="navRemediation">Remediação</a>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="ctrl-btn lang-btn" data-lang="pt-br">BR</button>
+          <button type="button" class="ctrl-btn lang-btn" data-lang="en">EN</button>
+          <button type="button" class="ctrl-btn lang-btn" data-lang="es">ES</button>
+        </div>
+        <button type="button" class="ctrl-btn" id="themeToggleBtn" aria-label="Alternar tema">
+          <i class="fas fa-circle-half-stroke"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <div class="hero">
+      <div>
+        <div class="eyebrow" data-i18n="heroEyebrow">LABORATÓRIO VIRTUALBOX ISOLADO · BLACK-BOX · ZERO CREDENCIAIS</div>
+        <h1 data-i18n="heroTitle">Intrusão Red Team &amp; Correlação Forense Blue Team</h1>
+        <p data-i18n="heroDesc">
+          Avaliação de segurança ofensiva ponta a ponta e triagem forense defensiva executadas em uma rede interna VirtualBox air-gapped (192.168.56.0/24). Segue o padrão NIST SP 800-115, mapeia cada TTP na matriz MITRE ATT&amp;CK e contrasta telemetria ofensiva contra artefatos /proc e syslog no host.
+        </p>
+        <div class="hero-badges">
+          <span class="pill red">NIST SP 800-115</span>
+          <span class="pill blue">MITRE ATT&amp;CK</span>
+          <span class="pill purple" data-i18n="pillPurple">Forense Purple Team</span>
+          <span class="pill green" data-i18n="pillZeroCreds">Zero Credenciais Expostas</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num" style="color: var(--blue);" data-count="30">0</div>
+          <div class="kpi-label" data-i18n="kpi1">Serviços TCP Expostos Mapeados</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color: var(--red);" data-count="4">0</div>
+          <div class="kpi-label" data-i18n="kpi2">Achados Críticos / Altos Validados</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color: var(--amber);">9.8</div>
+          <div class="kpi-label" data-i18n="kpi3">Severidade Máxima CVSS v3.1</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color: var(--green);">0</div>
+          <div class="kpi-label" data-i18n="kpi4">Alertas Registrados em auth.log</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KILL CHAIN -->
+    <section id="killchain">
+      <div class="sec-head">
+        <h2 data-i18n="sec1Title">1. Kill Chain Interativa de Ataque &amp; Defesa</h2>
+        <span class="sec-tag" data-i18n="sec1Tag">Clique em qualquer estágio para inspecionar TTPs, ferramentas e evidências</span>
+      </div>
+      <div class="chain-steps">
+        <button type="button" class="step-btn active" data-stage="0">
+          <div class="step-num" data-i18n="stage01Num">ESTÁGIO 01</div>
+          <div class="step-title" data-i18n="stage01Title">Reconhecimento</div>
+          <div class="step-mitre">T1018 · T1040 · T1046</div>
+        </button>
+        <button type="button" class="step-btn" data-stage="1">
+          <div class="step-num" data-i18n="stage02Num">ESTÁGIO 02</div>
+          <div class="step-title" data-i18n="stage02Title">Análise de Vulns</div>
+          <div class="step-mitre">T1595.002 · T1135</div>
+        </button>
+        <button type="button" class="step-btn" data-stage="2">
+          <div class="step-num" data-i18n="stage03Num">ESTÁGIO 03</div>
+          <div class="step-title" data-i18n="stage03Title">Acesso Inicial</div>
+          <div class="step-mitre">T1190 · T1195.002</div>
+        </button>
+        <button type="button" class="step-btn" data-stage="3">
+          <div class="step-num" data-i18n="stage04Num">ESTÁGIO 04</div>
+          <div class="step-title" data-i18n="stage04Title">PrivEsc &amp; Pós-Exp.</div>
+          <div class="step-mitre">T1548.001 · T1005</div>
+        </button>
+        <button type="button" class="step-btn defense" data-stage="4">
+          <div class="step-num" data-i18n="stage05Num">ESTÁGIO 05</div>
+          <div class="step-title" data-i18n="stage05Title">Triagem Blue Team</div>
+          <div class="step-mitre">IoC · /proc · Hardening</div>
+        </button>
+      </div>
+      <div class="card" id="stage-detail"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="analytics">
+      <div class="sec-head">
+        <h2 data-i18n="sec2Title">2. Superfície de Ataque &amp; Análise de Risco</h2>
+        <span class="sec-tag" data-i18n="sec2Tag">Detalhamento quantitativo de 30 portas TCP abertas e pontuações CVSS</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 16px; font-size: 1.05rem;" data-i18n="chart1Title">Achados Validados por Severidade CVSS</h3>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="barH02">H-02 · Backdoor vsFTPd 2.3.4 (CVE-2011-2523)</span><strong style="color:var(--red)" data-i18n="sevCrit98">9.8 CRÍTICO</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="98%" style="background:linear-gradient(90deg,#e11d48,#fb7185)"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="barH03">H-03 · Exportação NFS Raiz Irrestrita (CWE-732)</span><strong style="color:var(--red)" data-i18n="sevCrit98b">9.8 CRÍTICO</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="98%" style="background:linear-gradient(90deg,#e11d48,#fb7185)"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="barH01">H-01 · RCE Não Autenticado distccd (CVE-2004-2687)</span><strong style="color:var(--amber)" data-i18n="sevHigh93">9.3 ALTO</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="93%" style="background:linear-gradient(90deg,#d97706,#fbbf24)"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="barH04">H-04 · Escalada SUID /usr/bin/nmap (CWE-250)</span><strong style="color:var(--amber)" data-i18n="sevHigh78">7.8 ALTO</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="78%" style="background:linear-gradient(90deg,#d97706,#fcd34d)"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 16px; font-size: 1.05rem;" data-i18n="chart2Title">Distribuição da Superfície Exposta (30 Portas)</h3>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="surf1">Acesso Remoto &amp; Shells Legados (SSH, Telnet, rsh, VNC, Bind)</span><strong data-i18n="ports8">8 portas</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="80%" style="background:var(--red)"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="surf2">Compartilhamento &amp; RPC/NFS (FTP x2, SMB x2, NFS/RPC x5)</span><strong data-i18n="ports9">9 portas</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="90%" style="background:var(--purple)"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="surf3">Web, App &amp; Middleware (Apache, Tomcat, AJP, RMI, DRb, distcc)</span><strong data-i18n="ports7">7 portas</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="70%" style="background:var(--blue)"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><span data-i18n="surf4">Bancos de Dados &amp; Infra (MySQL, PostgreSQL, SMTP, DNS, IRC x2)</span><strong data-i18n="ports6">6 portas</strong></div>
+            <div class="bar-track"><div class="bar-fill" data-width="60%" style="background:var(--green)"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINDINGS -->
+    <section id="findings">
+      <div class="sec-head">
+        <h2 data-i18n="sec3Title">3. Achados de Segurança Validados</h2>
+        <span class="sec-tag" data-i18n="sec3Tag">Mapeados para CVE, CWE, CVSS v3.1 e MITRE ATT&amp;CK</span>
+      </div>
+      <div class="grid-2">
+        <div class="card finding high">
+          <div class="finding-top">
+            <h3 data-i18n="f1Title">H-01 · Execução Remota de Comandos em distccd</h3>
+            <span class="cvss-badge cvss-high">CVSS 9.3</span>
+          </div>
+          <div class="finding-meta">
+            <span class="pill red">CVE-2004-2687</span>
+            <span class="pill">CWE-78</span>
+            <span class="pill blue">TA0001 / T1190</span>
+            <span class="pill">TCP/3632</span>
+          </div>
+          <p class="finding-desc" data-i18n="f1Desc">
+            Daemon de compilação C distribuída exposto com --allow 0.0.0.0/0 e sem autenticação. Execução remota validada obtendo shell interativa sem privilégios (uid=1/daemon), servindo de ponto de apoio realista para escalada local.
+          </p>
+        </div>
+
+        <div class="card finding">
+          <div class="finding-top">
+            <h3 data-i18n="f2Title">H-02 · Backdoor de Supply-Chain em vsFTPd 2.3.4</h3>
+            <span class="cvss-badge cvss-crit">CVSS 9.8</span>
+          </div>
+          <div class="finding-meta">
+            <span class="pill red">CVE-2011-2523</span>
+            <span class="pill">CWE-506</span>
+            <span class="pill blue">TA0001 / T1195.002</span>
+            <span class="pill">TCP/21</span>
+          </div>
+          <p class="finding-desc" data-i18n="f2Desc">
+            Binário FTP trojanizado contendo código malicioso acionado durante a sequência de autenticação. Validado via auditoria Nmap NSE retornando execução direta uid=0(root) gid=0(root) sem credenciais.
+          </p>
+        </div>
+
+        <div class="card finding">
+          <div class="finding-top">
+            <h3 data-i18n="f3Title">H-03 · Exportação NFS Raiz Irrestrita (/ *)</h3>
+            <span class="cvss-badge cvss-crit">CVSS 9.8</span>
+          </div>
+          <div class="finding-meta">
+            <span class="pill" data-i18n="f3Type">Falha de Config</span>
+            <span class="pill">CWE-732</span>
+            <span class="pill blue">TA0007 / T1135</span>
+            <span class="pill">TCP/2049</span>
+          </div>
+          <p class="finding-desc" data-i18n="f3Desc">
+            Auditoria RPC/NFS via rpcinfo e showmount -e confirmou que todo o sistema de arquivos raiz (/) está exportado globalmente (*) sem restrição de IP, expondo arquivos do sistema e chaves SSH.
+          </p>
+        </div>
+
+        <div class="card finding high">
+          <div class="finding-top">
+            <h3 data-i18n="f4Title">H-04 · Escalada Local de Privilégios via SUID nmap</h3>
+            <span class="cvss-badge cvss-high">CVSS 7.8</span>
+          </div>
+          <div class="finding-meta">
+            <span class="pill" data-i18n="f4Type">SUID Indevido</span>
+            <span class="pill">CWE-250 / CWE-732</span>
+            <span class="pill blue">TA0004 / T1548.001</span>
+            <span class="pill">Local</span>
+          </div>
+          <p class="finding-desc" data-i18n="f4Desc">
+            Binário legado /usr/bin/nmap (v4.53) pertencente ao root com bit SetUID habilitado. Elevou uid=1(daemon) para euid=0(root), confirmando controle sobre /root e leitura sanitizada de /etc/shadow ([REDACTED_HASH]).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE LOG INSPECTOR -->
+    <section id="logs">
+      <div class="sec-head">
+        <h2 data-i18n="sec4Title">4. Telemetria Sanitizada &amp; Inspetor de Logs</h2>
+        <span class="sec-tag" data-i18n="sec4Tag">Saídas reais sanitizadas com destaque para Indicadores de Comprometimento (IoCs)</span>
+      </div>
+      <div class="term-tabs">
+        <button type="button" class="tab-btn active" data-log="isolation">00_isolation.log</button>
+        <button type="button" class="tab-btn" data-log="recon">01_nmap_passive.log</button>
+        <button type="button" class="tab-btn" data-log="vuln">02_vuln_audit.log</button>
+        <button type="button" class="tab-btn" data-log="privesc">03_privesc_redacted.log</button>
+        <button type="button" class="tab-btn" data-log="forensics">04_blueteam_proc.log</button>
+      </div>
+      <div class="terminal">
+        <div class="term-bar">
+          <div class="term-dots">
+            <span style="background:#ef4444"></span>
+            <span style="background:#f59e0b"></span>
+            <span style="background:#10b981"></span>
+          </div>
+          <span id="term-filename">00_isolation.log</span>
+        </div>
+        <div class="term-body" id="term-content"></div>
+      </div>
+    </section>
+
+    <!-- BLUE TEAM -->
+    <section id="blueteam">
+      <div class="sec-head">
+        <h2 data-i18n="sec5Title">5. Purple Team: Admin Legítimo vs. Telemetria de Intrusão</h2>
+        <span class="sec-tag" data-i18n="sec5Tag">Por que monitorar apenas /var/log/auth.log falha contra RCE em serviços e escalada SUID</span>
+      </div>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th1">Indicador Forense</th>
+              <th data-i18n="th2">Admin Legítimo (sshd)</th>
+              <th data-i18n="th3">Intrusão Observada (distccd + SUID)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong data-i18n="row1Col1">Canal de Rede</strong></td>
+              <td data-i18n="row1Col2">SSHv2 criptografado na porta padrão TCP/22.</td>
+              <td data-i18n="row1Col3">RCE sem autenticação em TCP/3632 + socket em texto claro :4444 ESTABLISHED.</td>
+            </tr>
+            <tr>
+              <td><strong data-i18n="row2Col1">Árvore de Processos (PPid)</strong></td>
+              <td data-i18n="row2Col2">Filho direto de /usr/sbin/sshd sob o UID do usuário.</td>
+              <td data-i18n="row2Col3">Processo órfão /usr/bin/perl (PPid: 1) executando em /tmp como Uid: 1 (daemon).</td>
+            </tr>
+            <tr>
+              <td><strong><code>/var/log/auth.log</code></strong></td>
+              <td data-i18n="row3Col2">Evento explícito de login PAM/SSH registrado.</td>
+              <td><span class="pill red" data-i18n="row3Badge">0 Eventos Registrados</span> <span data-i18n="row3Col3">— contorna completamente a autenticação PAM.</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>syslog</code> &amp; <code>/proc/&lt;PID&gt;/fd</code></strong></td>
+              <td data-i18n="row4Col2">Nenhum descritor temporário anômalo.</td>
+              <td data-i18n="row4Col3">syslog registra job distccd + FDs abertos apontando para /tmp/distcc_165f85cf.stderr (deleted).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REMEDIATION -->
+    <section id="mitigation">
+      <div class="sec-head">
+        <h2 data-i18n="sec6Title">6. Remediação Priorizada &amp; Playbook Blue Team</h2>
+        <span class="sec-tag" data-i18n="sec6Tag">Filtre por nível de prioridade</span>
+      </div>
+      <div class="filter-bar">
+        <button type="button" class="tab-btn active" data-filter="all" data-i18n="filtAll">Todos os Controles</button>
+        <button type="button" class="tab-btn" data-filter="p1" data-i18n="filtP1">P1 · Imediato (&lt;24h)</button>
+        <button type="button" class="tab-btn" data-filter="p2" data-i18n="filtP2">P2 · Hardening</button>
+        <button type="button" class="tab-btn" data-filter="blue" data-i18n="filtBlue">Detecção Blue Team</button>
+      </div>
+      <div id="mit-list">
+        <div class="mit-item" data-cat="p1">
+          <div>
+            <span class="pill red">P1</span> <strong data-i18n="mit1Title">Purgar FTP Comprometido e Desabilitar distccd</strong>
+            <p class="mit-desc" data-i18n="mit1Desc">Remover vsftpd 2.3.4 e distcc; migrar transferências para SFTP endurecido (OpenSSH ≥ 9.x) com verificação de assinatura GPG.</p>
+          </div>
+          <code class="mit-cmd">apt-get purge vsftpd distcc</code>
+        </div>
+        <div class="mit-item" data-cat="p1">
+          <div>
+            <span class="pill red">P1</span> <strong data-i18n="mit2Title">Revogar Exportação Global NFS Raiz</strong>
+            <p class="mit-desc" data-i18n="mit2Desc">Remover / * de /etc/exports, impor root_squash,ro,nosuid,nodev ou encerrar nfs-kernel-server e rpcbind.</p>
+          </div>
+          <code class="mit-cmd">showmount -e 192.168.56.10</code>
+        </div>
+        <div class="mit-item" data-cat="p1">
+          <div>
+            <span class="pill red">P1</span> <strong data-i18n="mit3Title">Remover Bit SUID Perigoso do Nmap</strong>
+            <p class="mit-desc" data-i18n="mit3Desc">Retirar imediatamente o bit SetUID root e auditar todos os binários SUID no sistema de arquivos.</p>
+          </div>
+          <code class="mit-cmd">chmod u-s /usr/bin/nmap</code>
+        </div>
+        <div class="mit-item" data-cat="p2">
+          <div>
+            <span class="pill blue">P2</span> <strong data-i18n="mit4Title">Migração de SO EOL &amp; Hardening Web/BD</strong>
+            <p class="mit-desc" data-i18n="mit4Desc">Migrar Linux 2.6.24 EOL para LTS suportado; vincular MySQL/PostgreSQL a 127.0.0.1; desabilitar HTTP TRACE, /phpinfo.php e listagem de diretórios; adicionar CSP/HSTS.</p>
+          </div>
+          <code class="mit-cmd">TraceEnable Off · Options -Indexes</code>
+        </div>
+        <div class="mit-item" data-cat="blue">
+          <div>
+            <span class="pill green">BLUE TEAM</span> <strong data-i18n="mit5Title">Firewall de Host &amp; Regras de Processo auditd</strong>
+            <p class="mit-desc" data-i18n="mit5Desc">Impor nftables/ufw default-deny (ingress/egress); alertar no SIEM sempre que contas de serviço (uid &lt; 1000) executarem shells/interpretadores ou acessarem /etc/shadow.</p>
+          </div>
+          <code class="mit-cmd">auditctl -a always,exit -F auid&lt;1000</code>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerText">Case Study de Segurança Ofensiva &amp; Purple Team · Executado em Laboratório VirtualBox Isolado · Zero Credenciais Expostas</span>
+    &nbsp;·&nbsp;
+    <a href="/#projects" data-i18n="footerBack">Leonardo de Carvalho — Portfólio</a>
+  </footer>
+
+  <script>
+    (function () {
+      // 1. Trilingual Dictionary (PT-BR, EN, ES) synced with Portfolio localStorage('language')
+      const i18n = {
+        'pt-br': {
+          pageTitle: 'PurpleOps Lab — Case Study Red Team & Forense Blue Team | Leonardo de Carvalho',
+          backPortfolio: 'Voltar ao Portfólio',
+          navKillChain: 'Kill Chain',
+          navMetrics: 'Métricas',
+          navFindings: 'Achados',
+          navLogs: 'Inspetor de Logs',
+          navBlueTeam: 'Blue Team',
+          navRemediation: 'Remediação',
+          heroEyebrow: 'LABORATÓRIO VIRTUALBOX ISOLADO · BLACK-BOX · ZERO CREDENCIAIS',
+          heroTitle: 'Intrusão Red Team & Correlação Forense Blue Team',
+          heroDesc: 'Avaliação ofensiva ponta a ponta e triagem forense defensiva executadas em uma rede interna VirtualBox air-gapped (192.168.56.0/24). Segue o padrão NIST SP 800-115, mapeia cada TTP na matriz MITRE ATT&CK e contrasta telemetria ofensiva contra artefatos /proc e syslog no host.',
+          pillPurple: 'Forense Purple Team',
+          pillZeroCreds: 'Zero Credenciais Expostas',
+          kpi1: 'Serviços TCP Expostos Mapeados',
+          kpi2: 'Achados Críticos / Altos Validados',
+          kpi3: 'Severidade Máxima CVSS v3.1',
+          kpi4: 'Alertas Registrados em auth.log',
+          sec1Title: '1. Kill Chain Interativa de Ataque & Defesa',
+          sec1Tag: 'Clique em qualquer estágio para inspecionar TTPs, ferramentas e evidências',
+          stage01Num: 'ESTÁGIO 01', stage01Title: 'Reconhecimento',
+          stage02Num: 'ESTÁGIO 02', stage02Title: 'Análise de Vulns',
+          stage03Num: 'ESTÁGIO 03', stage03Title: 'Acesso Inicial',
+          stage04Num: 'ESTÁGIO 04', stage04Title: 'PrivEsc & Pós-Exp.',
+          stage05Num: 'ESTÁGIO 05', stage05Title: 'Triagem Blue Team',
+          sec2Title: '2. Superfície de Ataque & Análise de Risco',
+          sec2Tag: 'Detalhamento quantitativo de 30 portas TCP abertas e pontuações CVSS',
+          chart1Title: 'Achados Validados por Severidade CVSS',
+          barH02: 'H-02 · Backdoor vsFTPd 2.3.4 (CVE-2011-2523)',
+          barH03: 'H-03 · Exportação NFS Raiz Irrestrita (CWE-732)',
+          barH01: 'H-01 · RCE Não Autenticado distccd (CVE-2004-2687)',
+          barH04: 'H-04 · Escalada SUID /usr/bin/nmap (CWE-250)',
+          sevCrit98: '9.8 CRÍTICO', sevCrit98b: '9.8 CRÍTICO', sevHigh93: '9.3 ALTO', sevHigh78: '7.8 ALTO',
+          chart2Title: 'Distribuição da Superfície Exposta (30 Portas)',
+          surf1: 'Acesso Remoto & Shells Legados (SSH, Telnet, rsh, VNC, Bind)',
+          surf2: 'Compartilhamento & RPC/NFS (FTP x2, SMB x2, NFS/RPC x5)',
+          surf3: 'Web, App & Middleware (Apache, Tomcat, AJP, RMI, DRb, distcc)',
+          surf4: 'Bancos de Dados & Infra (MySQL, PostgreSQL, SMTP, DNS, IRC x2)',
+          ports8: '8 portas', ports9: '9 portas', ports7: '7 portas', ports6: '6 portas',
+          sec3Title: '3. Achados de Segurança Validados',
+          sec3Tag: 'Mapeados para CVE, CWE, CVSS v3.1 e MITRE ATT&CK',
+          f1Title: 'H-01 · Execução Remota de Comandos em distccd',
+          f1Desc: 'Daemon de compilação C distribuída exposto com --allow 0.0.0.0/0 e sem autenticação. Execução remota validada obtendo shell interativa sem privilégios (uid=1/daemon), servindo de ponto de apoio realista para escalada local.',
+          f2Title: 'H-02 · Backdoor de Supply-Chain em vsFTPd 2.3.4',
+          f2Desc: 'Binário FTP trojanizado contendo código malicioso acionado durante a sequência de autenticação. Validado via auditoria Nmap NSE retornando execução direta uid=0(root) gid=0(root) sem credenciais.',
+          f3Title: 'H-03 · Exportação NFS Raiz Irrestrita (/ *)',
+          f3Type: 'Falha de Config',
+          f3Desc: 'Auditoria RPC/NFS via rpcinfo e showmount -e confirmou que todo o sistema de arquivos raiz (/) está exportado globalmente (*) sem restrição de IP, expondo arquivos do sistema e chaves SSH.',
+          f4Title: 'H-04 · Escalada Local de Privilégios via SUID nmap',
+          f4Type: 'SUID Indevido',
+          f4Desc: 'Binário legado /usr/bin/nmap (v4.53) pertencente ao root com bit SetUID habilitado. Elevou uid=1(daemon) para euid=0(root), confirmando controle sobre /root e leitura sanitizada de /etc/shadow ([REDACTED_HASH]).',
+          sec4Title: '4. Telemetria Sanitizada & Inspetor de Logs',
+          sec4Tag: 'Saídas reais sanitizadas com destaque para Indicadores de Comprometimento (IoCs)',
+          sec5Title: '5. Purple Team: Admin Legítimo vs. Telemetria de Intrusão',
+          sec5Tag: 'Por que monitorar apenas /var/log/auth.log falha contra RCE em serviços e escalada SUID',
+          th1: 'Indicador Forense',
+          th2: 'Admin Legítimo (sshd)',
+          th3: 'Intrusão Observada (distccd + SUID)',
+          row1Col1: 'Canal de Rede',
+          row1Col2: 'SSHv2 criptografado na porta padrão TCP/22.',
+          row1Col3: 'RCE sem autenticação em TCP/3632 + socket em texto claro :4444 ESTABLISHED.',
+          row2Col1: 'Árvore de Processos (PPid)',
+          row2Col2: 'Filho direto de /usr/sbin/sshd sob o UID do usuário.',
+          row2Col3: 'Processo órfão /usr/bin/perl (PPid: 1) executando em /tmp como Uid: 1 (daemon).',
+          row3Col2: 'Evento explícito de login PAM/SSH registrado.',
+          row3Badge: '0 Eventos Registrados',
+          row3Col3: '— contorna completamente a autenticação PAM.',
+          row4Col2: 'Nenhum descritor temporário anômalo.',
+          row4Col3: 'syslog registra job distccd + FDs abertos apontando para /tmp/distcc_165f85cf.stderr (deleted).',
+          sec6Title: '6. Remediação Priorizada & Playbook Blue Team',
+          sec6Tag: 'Filtre por nível de prioridade',
+          filtAll: 'Todos os Controles',
+          filtP1: 'P1 · Imediato (<24h)',
+          filtP2: 'P2 · Hardening',
+          filtBlue: 'Detecção Blue Team',
+          mit1Title: 'Purgar FTP Comprometido e Desabilitar distccd',
+          mit1Desc: 'Remover vsftpd 2.3.4 e distcc; migrar transferências para SFTP endurecido (OpenSSH ≥ 9.x) com verificação de assinatura GPG.',
+          mit2Title: 'Revogar Exportação Global NFS Raiz',
+          mit2Desc: 'Remover / * de /etc/exports, impor root_squash,ro,nosuid,nodev ou encerrar nfs-kernel-server e rpcbind.',
+          mit3Title: 'Remover Bit SUID Perigoso do Nmap',
+          mit3Desc: 'Retirar imediatamente o bit SetUID root e auditar todos os binários SUID no sistema de arquivos.',
+          mit4Title: 'Migração de SO EOL & Hardening Web/BD',
+          mit4Desc: 'Migrar Linux 2.6.24 EOL para LTS suportado; vincular MySQL/PostgreSQL a 127.0.0.1; desabilitar HTTP TRACE, /phpinfo.php e listagem de diretórios; adicionar CSP/HSTS.',
+          mit5Title: 'Firewall de Host & Regras de Processo auditd',
+          mit5Desc: 'Impor nftables/ufw default-deny (ingress/egress); alertar no SIEM sempre que contas de serviço (uid < 1000) executarem shells/interpretadores ou acessarem /etc/shadow.',
+          footerText: 'Case Study de Segurança Ofensiva & Purple Team · Executado em Laboratório VirtualBox Isolado · Zero Credenciais Expostas',
+          footerBack: 'Leonardo de Carvalho — Portfólio',
+          stages: [
+            {
+              title: 'Estágio 01 — Reconhecimento Black-Box (NIST Discovery)',
+              text: 'Partindo exclusivamente da sub-rede VirtualBox isolada (192.168.56.0/24), a descoberta de hosts (nmap -sn) identificou 192.168.56.10. A inspeção TCP passiva via tcpdump capturou TTL 64, Window 5840 e MSS 1460 (assinatura clássica Linux 2.6), confirmada por nmap -O (Linux 2.6.9–2.6.33) e varredura completa das 65.535 portas revelando 30 serviços TCP abertos.',
+              tags: ['nmap -sn -n', 'tcpdump -nn -v', 'nmap -sS -sV -O -p-', 'curl -I', 'MITRE T1018 / T1040 / T1046']
+            },
+            {
+              title: 'Estágio 02 — Análise de Vulnerabilidades & Configuração',
+              text: 'Combinação de scripts automatizados Nmap NSE (--script vuln), auditoria web com Nikto v2.6.1 (31 achados HTTP incluindo Apache 2.2.8, PHP 5.2.4, HTTP TRACE, /phpinfo.php e ausência de CSP/HSTS), auditoria de compartilhamentos RPC/NFS (showmount -e revelando exportação raiz global / *) e correlação offline no Exploit-DB via SearchSploit.',
+              tags: ['nmap --script vuln', 'nikto v2.6.1', 'rpcinfo -p & showmount -e', 'searchsploit', 'MITRE T1595.002 / T1135']
+            },
+            {
+              title: 'Estágio 03 — Validação Remota Controlada (Acesso Inicial)',
+              text: 'Validação de execução remota não autenticada em distccd (TCP/3632, CVE-2004-2687) obtendo shell interativa sem privilégios (uid=1/daemon), junto à validação independente do backdoor de cadeia de suprimentos vsFTPd 2.3.4 (CVE-2011-2523) e exportação irrestrita de raiz NFS (CWE-732).',
+              tags: ['CVE-2004-2687 (distccd)', 'CVE-2011-2523 (vsFTPd)', 'CWE-732 (NFS / *)', 'MITRE T1190 / T1195.002']
+            },
+            {
+              title: 'Estágio 04 — Escalada Local de Privilégios & Pós-Exploração Sanitizada',
+              text: 'A partir de uid=1(daemon), a enumeração interna avaliou udev netlink (CVE-2009-1185) e pivotou para auditoria de binários SUID (find / -perm -4000). Identificou /usr/bin/nmap v4.53 com SetUID root ativo, elevando para euid=0(root). Verificou acesso a /root e /etc/shadow mascarando hashes inline como [REDACTED_HASH].',
+              tags: ['find / -perm -4000', 'SUID /usr/bin/nmap', 'euid=0(root)', 'awk [REDACTED_HASH]', 'MITRE T1548.001 / T1005']
+            },
+            {
+              title: 'Estágio 05 — Triagem Forense Purple / Blue Team',
+              text: 'A inspeção defensiva pós-avaliação provou que nem o RCE em distccd nem a escalada SUID geraram qualquer registro em /var/log/auth.log. A detecção dependeu da correlação entre eventos distccd no syslog, sockets TCP/4444 estabelecidos, processo órfão (PPid: 1) e /proc/7799/fd apontando para /tmp/distcc_165f85cf.stderr (deleted).',
+              tags: ['ps aux & pstree -p', 'netstat -antp', '/proc/7799/fd', '/var/log/syslog vs auth.log', 'auditd & nftables']
+            }
+          ],
+          logTitles: {
+            isolation: '00_isolation.log — Verificação da Rede Air-Gapped VirtualBox',
+            recon: '01_nmap_passive.log — Fingerprinting TCP Passivo & Varredura Completa',
+            vuln: '02_vuln_audit.log — Correlação Nmap NSE & Nikto v2.6.1',
+            privesc: '03_privesc_redacted.log — Escalada SUID & Verificação Zero-Credenciais',
+            forensics: '04_blueteam_proc.log — Inspeção Forense Blue Team (/proc/7799)'
+          }
+        },
+        'en': {
+          pageTitle: 'PurpleOps Lab — Red Team & Blue Team Forensic Case Study | Leonardo de Carvalho',
+          backPortfolio: 'Back to Portfolio',
+          navKillChain: 'Kill Chain',
+          navMetrics: 'Metrics',
+          navFindings: 'Findings',
+          navLogs: 'Log Inspector',
+          navBlueTeam: 'Blue Team',
+          navRemediation: 'Remediation',
+          heroEyebrow: 'ISOLATED VIRTUALBOX LAB · BLACK-BOX · ZERO CREDENTIALS',
+          heroTitle: 'Red Team Intrusion & Blue Team Forensic Correlation',
+          heroDesc: 'End-to-end offensive security assessment and defensive forensic triage executed inside an air-gapped VirtualBox internal network (192.168.56.0/24). Follows NIST SP 800-115, maps every TTP to MITRE ATT&CK, and contrasts offensive telemetry against host-level /proc and syslog artifacts.',
+          pillPurple: 'Purple Team Forensics',
+          pillZeroCreds: 'Zero Credentials Exposed',
+          kpi1: 'Exposed TCP Services Mapped',
+          kpi2: 'Critical / High Findings Validated',
+          kpi3: 'Peak CVSS v3.1 Severity',
+          kpi4: 'Alerts Logged in auth.log',
+          sec1Title: '1. Interactive Attack & Defense Kill Chain',
+          sec1Tag: 'Click any stage to inspect TTPs, tooling, and evidence',
+          stage01Num: 'STAGE 01', stage01Title: 'Reconnaissance',
+          stage02Num: 'STAGE 02', stage02Title: 'Vuln Analysis',
+          stage03Num: 'STAGE 03', stage03Title: 'Initial Access',
+          stage04Num: 'STAGE 04', stage04Title: 'PrivEsc & Post',
+          stage05Num: 'STAGE 05', stage05Title: 'Blue Team Triage',
+          sec2Title: '2. Attack Surface & Risk Analytics',
+          sec2Tag: 'Quantitative breakdown of 30 open TCP ports & CVSS scores',
+          chart1Title: 'Validated Findings by CVSS Severity',
+          barH02: 'H-02 · vsFTPd 2.3.4 Backdoor (CVE-2011-2523)',
+          barH03: 'H-03 · Unrestricted NFS Root Export (CWE-732)',
+          barH01: 'H-01 · distccd Unauth RCE (CVE-2004-2687)',
+          barH04: 'H-04 · SUID /usr/bin/nmap Escalation (CWE-250)',
+          sevCrit98: '9.8 CRITICAL', sevCrit98b: '9.8 CRITICAL', sevHigh93: '9.3 HIGH', sevHigh78: '7.8 HIGH',
+          chart2Title: 'Exposed Attack Surface Distribution (30 Ports)',
+          surf1: 'Remote Access & Legacy Shell (SSH, Telnet, rsh, VNC, Bind)',
+          surf2: 'File Sharing & RPC/NFS (FTP x2, SMB x2, NFS/RPC x5)',
+          surf3: 'Web, App & Middleware (Apache, Tomcat, AJP, RMI, DRb, distcc)',
+          surf4: 'Databases & Infra (MySQL, PostgreSQL, SMTP, DNS, IRC x2)',
+          ports8: '8 ports', ports9: '9 ports', ports7: '7 ports', ports6: '6 ports',
+          sec3Title: '3. Validated Security Findings',
+          sec3Tag: 'Mapped to CVE, CWE, CVSS v3.1 & MITRE ATT&CK',
+          f1Title: 'H-01 · Remote Command Execution in distccd',
+          f1Desc: 'Exposed distributed C compiler daemon running with --allow 0.0.0.0/0 and no authentication. Validated remote command execution yielding an unprivileged interactive shell (uid=1/daemon), serving as the realistic foothold for local privilege escalation.',
+          f2Title: 'H-02 · Supply-Chain Backdoor in vsFTPd 2.3.4',
+          f2Desc: 'Trojanized FTP binary containing embedded malicious code triggered on authentication sequence. Validated via Nmap NSE audit returning direct uid=0(root) gid=0(root) execution without credentials.',
+          f3Title: 'H-03 · Unrestricted NFS Root Export (/ *)',
+          f3Type: 'Config Flaw',
+          f3Desc: 'RPC/NFS audit via rpcinfo and showmount -e confirmed the entire root filesystem (/) is exported globally (*) without IP restriction, exposing system files and SSH keys.',
+          f4Title: 'H-04 · Local Privilege Escalation via SUID nmap',
+          f4Type: 'SUID Misconfig',
+          f4Desc: 'Legacy /usr/bin/nmap (v4.53) owned by root with SetUID bit enabled. Elevated uid=1(daemon) to euid=0(root), confirming full control over /root and sanitized read verification of /etc/shadow ([REDACTED_HASH]).',
+          sec4Title: '4. Sanitized Lab Telemetry & Log Inspector',
+          sec4Tag: 'Real sanitized outputs with highlighted Indicators of Compromise (IoCs)',
+          sec5Title: '5. Purple Team: Legitimate Admin vs. Intrusion Telemetry',
+          sec5Tag: 'Why monitoring only /var/log/auth.log misses service RCE & SUID escalation',
+          th1: 'Forensic Indicator',
+          th2: 'Legitimate Admin (sshd)',
+          th3: 'Observed Intrusion (distccd + SUID)',
+          row1Col1: 'Network Channel',
+          row1Col2: 'Encrypted SSHv2 on standard TCP/22.',
+          row1Col3: 'Unauthenticated RCE on TCP/3632 + plaintext socket :4444 ESTABLISHED.',
+          row2Col1: 'Process Tree (PPid)',
+          row2Col2: 'Direct child of /usr/sbin/sshd under user UID.',
+          row2Col3: 'Orphaned /usr/bin/perl process (PPid: 1) running in /tmp as Uid: 1 (daemon).',
+          row3Col2: 'Explicit PAM/SSH login event recorded.',
+          row3Badge: '0 Events Logged',
+          row3Col3: '— bypasses PAM authentication entirely.',
+          row4Col2: 'No anomalous temporary descriptors.',
+          row4Col3: 'syslog logs distccd job + open FDs pointing to /tmp/distcc_165f85cf.stderr (deleted).',
+          sec6Title: '6. Prioritized Remediation & Blue Team Playbook',
+          sec6Tag: 'Filter by priority tier',
+          filtAll: 'All Controls',
+          filtP1: 'P1 · Immediate (<24h)',
+          filtP2: 'P2 · Hardening',
+          filtBlue: 'Blue Team Detection',
+          mit1Title: 'Purge Compromised FTP & Disable distccd',
+          mit1Desc: 'Remove vsftpd 2.3.4 and distcc; migrate file transfers to hardened SFTP (OpenSSH ≥ 9.x) with GPG signature verification.',
+          mit2Title: 'Revoke Global NFS Root Export',
+          mit2Desc: 'Remove / * from /etc/exports, enforce root_squash,ro,nosuid,nodev or stop nfs-kernel-server & rpcbind.',
+          mit3Title: 'Strip Dangerous SUID Bit from Nmap',
+          mit3Desc: 'Remove SetUID root bit immediately and audit all SUID binaries across the filesystem.',
+          mit4Title: 'OS Lifecycle Migration & Web/DB Hardening',
+          mit4Desc: 'Migrate EOL Linux 2.6.24 to supported LTS; bind MySQL/PostgreSQL to 127.0.0.1; disable HTTP TRACE, /phpinfo.php, and directory indexing; add CSP/HSTS headers.',
+          mit5Title: 'Host Firewall & auditd Process Rules',
+          mit5Desc: 'Enforce default-deny nftables/ufw egress & ingress filtering; alert in SIEM whenever service accounts (uid < 1000) spawn shells/interpreters or inspect /etc/shadow.',
+          footerText: 'Offensive Security & Purple Team Portfolio Case Study · Executed in an Isolated VirtualBox Lab · Zero Credentials Exposed',
+          footerBack: 'Leonardo de Carvalho — Portfolio',
+          stages: [
+            {
+              title: 'Stage 01 — Black-Box Reconnaissance (NIST Discovery)',
+              text: 'Starting solely from the isolated VirtualBox subnet (192.168.56.0/24), host discovery (nmap -sn) identified 192.168.56.10. Passive TCP inspection via tcpdump captured TTL 64, Window 5840, and MSS 1460 (classic Linux 2.6 signature), later confirmed by active nmap -O (Linux 2.6.9–2.6.33) and a full 65,535-port scan revealing 30 open TCP services.',
+              tags: ['nmap -sn -n', 'tcpdump -nn -v', 'nmap -sS -sV -O -p-', 'curl -I', 'MITRE T1018 / T1040 / T1046']
+            },
+            {
+              title: 'Stage 02 — Vulnerability & Configuration Analysis',
+              text: 'Combined automated Nmap NSE vulnerability scripts (--script vuln), Nikto v2.6.1 web auditing (31 HTTP findings including Apache 2.2.8, PHP 5.2.4, HTTP TRACE, /phpinfo.php, missing CSP/HSTS), RPC/NFS share auditing (showmount -e revealing global root export / *), and offline Exploit-DB correlation via SearchSploit.',
+              tags: ['nmap --script vuln', 'nikto v2.6.1', 'rpcinfo -p & showmount -e', 'searchsploit', 'MITRE T1595.002 / T1135']
+            },
+            {
+              title: 'Stage 03 — Controlled Remote Validation (Initial Access)',
+              text: 'Validated unauthenticated remote code execution on distccd (TCP/3632, CVE-2004-2687) obtaining a low-privilege interactive shell (uid=1/daemon), alongside independent validation of the vsFTPd 2.3.4 supply-chain backdoor (CVE-2011-2523) and unrestricted NFS root export (CWE-732).',
+              tags: ['CVE-2004-2687 (distccd)', 'CVE-2011-2523 (vsFTPd)', 'CWE-732 (NFS / *)', 'MITRE T1190 / T1195.002']
+            },
+            {
+              title: 'Stage 04 — Local Privilege Escalation & Sanitized Post-Exploitation',
+              text: 'From uid=1(daemon), internal enumeration evaluated udev netlink (CVE-2009-1185) and pivoted to SUID binary auditing (find / -perm -4000). Identified /usr/bin/nmap v4.53 with SetUID root enabled, elevating to euid=0(root). Verified access to /root and /etc/shadow while masking hashes inline as [REDACTED_HASH].',
+              tags: ['find / -perm -4000', 'SUID /usr/bin/nmap', 'euid=0(root)', 'awk [REDACTED_HASH]', 'MITRE T1548.001 / T1005']
+            },
+            {
+              title: 'Stage 05 — Purple / Blue Team Forensic Triage',
+              text: 'Post-assessment defensive inspection proved that neither distccd RCE nor SUID escalation produced any entry in /var/log/auth.log. Detection relied on correlating syslog distccd events, established high-port TCP/4444 sockets, orphaned processes (PPid: 1), and /proc/7799/fd pointing to /tmp/distcc_165f85cf.stderr (deleted).',
+              tags: ['ps aux & pstree -p', 'netstat -antp', '/proc/7799/fd', '/var/log/syslog vs auth.log', 'auditd & nftables']
+            }
+          ],
+          logTitles: {
+            isolation: '00_isolation.log — VirtualBox Air-Gapped Network Verification',
+            recon: '01_nmap_passive.log — Passive TCP Fingerprinting & Full Port Discovery',
+            vuln: '02_vuln_audit.log — Nmap NSE & Nikto v2.6.1 Correlation',
+            privesc: '03_privesc_redacted.log — Privilege Escalation & Zero-Credentials Verification',
+            forensics: '04_blueteam_proc.log — Blue Team Forensic Artifact Inspection (/proc/7799)'
+          }
+        },
+        'es': {
+          pageTitle: 'PurpleOps Lab — Caso de Estudio Red Team y Forense Blue Team | Leonardo de Carvalho',
+          backPortfolio: 'Volver al Portafolio',
+          navKillChain: 'Kill Chain',
+          navMetrics: 'Métricas',
+          navFindings: 'Hallazgos',
+          navLogs: 'Inspector de Logs',
+          navBlueTeam: 'Blue Team',
+          navRemediation: 'Remediación',
+          heroEyebrow: 'LABORATORIO VIRTUALBOX AISLADO · BLACK-BOX · CERO CREDENCIALES',
+          heroTitle: 'Intrusión Red Team y Correlación Forense Blue Team',
+          heroDesc: 'Evaluación de seguridad ofensiva integral y triaje forense defensivo ejecutados dentro de una red interna aislada de VirtualBox (192.168.56.0/24). Sigue NIST SP 800-115, mapea cada TTP a MITRE ATT&CK y contrasta la telemetría ofensiva con artefactos /proc y syslog del host.',
+          pillPurple: 'Forense Purple Team',
+          pillZeroCreds: 'Cero Credenciales Expuestas',
+          kpi1: 'Servicios TCP Expuestos Mapeados',
+          kpi2: 'Hallazgos Críticos / Altos Validados',
+          kpi3: 'Severidad Máxima CVSS v3.1',
+          kpi4: 'Alertas Registradas en auth.log',
+          sec1Title: '1. Kill Chain Interactiva de Ataque y Defensa',
+          sec1Tag: 'Haz clic en cualquier fase para inspeccionar TTPs, herramientas y evidencias',
+          stage01Num: 'FASE 01', stage01Title: 'Reconocimiento',
+          stage02Num: 'FASE 02', stage02Title: 'Análisis de Vulns',
+          stage03Num: 'FASE 03', stage03Title: 'Acceso Inicial',
+          stage04Num: 'FASE 04', stage04Title: 'PrivEsc y Post',
+          stage05Num: 'FASE 05', stage05Title: 'Triaje Blue Team',
+          sec2Title: '2. Superficie de Ataque y Analítica de Riesgo',
+          sec2Tag: 'Desglose cuantitativo de 30 puertos TCP abiertos y puntuaciones CVSS',
+          chart1Title: 'Hallazgos Validados por Severidad CVSS',
+          barH02: 'H-02 · Backdoor vsFTPd 2.3.4 (CVE-2011-2523)',
+          barH03: 'H-03 · Exportación NFS Raíz Irrestricta (CWE-732)',
+          barH01: 'H-01 · RCE Sin Autenticación distccd (CVE-2004-2687)',
+          barH04: 'H-04 · Escalada SUID /usr/bin/nmap (CWE-250)',
+          sevCrit98: '9.8 CRÍTICO', sevCrit98b: '9.8 CRÍTICO', sevHigh93: '9.3 ALTO', sevHigh78: '7.8 ALTO',
+          chart2Title: 'Distribución de la Superficie Expuesta (30 Puertos)',
+          surf1: 'Acceso Remoto y Shells Legados (SSH, Telnet, rsh, VNC, Bind)',
+          surf2: 'Compartición y RPC/NFS (FTP x2, SMB x2, NFS/RPC x5)',
+          surf3: 'Web, App y Middleware (Apache, Tomcat, AJP, RMI, DRb, distcc)',
+          surf4: 'Bases de Datos e Infra (MySQL, PostgreSQL, SMTP, DNS, IRC x2)',
+          ports8: '8 puertos', ports9: '9 puertos', ports7: '7 puertos', ports6: '6 puertos',
+          sec3Title: '3. Hallazgos de Seguridad Validados',
+          sec3Tag: 'Mapeados a CVE, CWE, CVSS v3.1 y MITRE ATT&CK',
+          f1Title: 'H-01 · Ejecución Remota de Comandos en distccd',
+          f1Desc: 'Demonio de compilación C distribuida expuesto con --allow 0.0.0.0/0 y sin autenticación. Ejecución remota validada obteniendo shell interactiva sin privilegios (uid=1/daemon), sirviendo como punto de apoyo realista para escalada local.',
+          f2Title: 'H-02 · Backdoor de Cadena de Suministro en vsFTPd 2.3.4',
+          f2Desc: 'Binario FTP troyanizado con código malicioso activado en la secuencia de autenticación. Validado con Nmap NSE devolviendo ejecución directa uid=0(root) gid=0(root) sin credenciales.',
+          f3Title: 'H-03 · Exportación NFS Raíz Irrestricta (/ *)',
+          f3Type: 'Fallo de Config',
+          f3Desc: 'Auditoría RPC/NFS mediante rpcinfo y showmount -e confirmó que todo el sistema de archivos raíz (/) está exportado globalmente (*) sin restricción de IP, exponiendo ficheros del sistema y claves SSH.',
+          f4Title: 'H-04 · Escalada Local de Privilegios vía SUID nmap',
+          f4Type: 'SUID Indebido',
+          f4Desc: 'Binario legado /usr/bin/nmap (v4.53) propiedad de root con bit SetUID habilitado. Elevó uid=1(daemon) a euid=0(root), confirmando control sobre /root y verificación sanitizada de /etc/shadow ([REDACTED_HASH]).',
+          sec4Title: '4. Telemetría Sanitizada e Inspector de Logs',
+          sec4Tag: 'Salidas reales sanitizadas destacando Indicadores de Compromiso (IoCs)',
+          sec5Title: '5. Purple Team: Admin Legítimo vs. Telemetría de Intrusión',
+          sec5Tag: 'Por qué monitorizar solo /var/log/auth.log no detecta RCE en servicios ni escaladas SUID',
+          th1: 'Indicador Forense',
+          th2: 'Admin Legítimo (sshd)',
+          th3: 'Intrusión Observada (distccd + SUID)',
+          row1Col1: 'Canal de Red',
+          row1Col2: 'SSHv2 cifrado en el puerto estándar TCP/22.',
+          row1Col3: 'RCE sin autenticación en TCP/3632 + socket en texto claro :4444 ESTABLISHED.',
+          row2Col1: 'Árbol de Procesos (PPid)',
+          row2Col2: 'Hijo directo de /usr/sbin/sshd bajo el UID del usuario.',
+          row2Col3: 'Proceso huérfano /usr/bin/perl (PPid: 1) ejecutándose en /tmp como Uid: 1 (daemon).',
+          row3Col2: 'Evento explícito de inicio de sesión PAM/SSH registrado.',
+          row3Badge: '0 Eventos Registrados',
+          row3Col3: '— evade por completo la autenticación PAM.',
+          row4Col2: 'Sin descriptores temporales anómalos.',
+          row4Col3: 'syslog registra trabajo distccd + FDs abiertos apuntando a /tmp/distcc_165f85cf.stderr (deleted).',
+          sec6Title: '6. Remediación Priorizada y Playbook Blue Team',
+          sec6Tag: 'Filtrar por nivel de prioridad',
+          filtAll: 'Todos los Controles',
+          filtP1: 'P1 · Inmediato (<24h)',
+          filtP2: 'P2 · Bastionado',
+          filtBlue: 'Detección Blue Team',
+          mit1Title: 'Purgar FTP Comprometido y Deshabilitar distccd',
+          mit1Desc: 'Eliminar vsftpd 2.3.4 y distcc; migrar transferencias a SFTP endurecido (OpenSSH ≥ 9.x) con verificación de firma GPG.',
+          mit2Title: 'Revocar Exportación Global NFS Raíz',
+          mit2Desc: 'Eliminar / * de /etc/exports, aplicar root_squash,ro,nosuid,nodev o detener nfs-kernel-server y rpcbind.',
+          mit3Title: 'Retirar Bit SUID Peligroso de Nmap',
+          mit3Desc: 'Eliminar inmediatamente el bit SetUID root y auditar todos los binarios SUID en el sistema de archivos.',
+          mit4Title: 'Migración de SO EOL y Bastionado Web/BD',
+          mit4Desc: 'Migrar Linux 2.6.24 EOL a LTS con soporte; vincular MySQL/PostgreSQL a 127.0.0.1; deshabilitar HTTP TRACE, /phpinfo.php e indexado; añadir CSP/HSTS.',
+          mit5Title: 'Firewall de Host y Reglas de Procesos auditd',
+          mit5Desc: 'Imponer nftables/ufw default-deny (entrada/salida); alertar en SIEM cuando cuentas de servicio (uid < 1000) lancen shells/intérpretes o lean /etc/shadow.',
+          footerText: 'Caso de Estudio de Seguridad Ofensiva y Purple Team · Ejecutado en Laboratorio VirtualBox Aislado · Cero Credenciales Expuestas',
+          footerBack: 'Leonardo de Carvalho — Portafolio',
+          stages: [
+            {
+              title: 'Fase 01 — Reconocimiento Black-Box (NIST Discovery)',
+              text: 'Partiendo únicamente de la subred aislada de VirtualBox (192.168.56.0/24), el descubrimiento de hosts (nmap -sn) identificó 192.168.56.10. La inspección TCP pasiva con tcpdump capturó TTL 64, Window 5840 y MSS 1460 (firma clásica Linux 2.6), confirmada con nmap -O (Linux 2.6.9–2.6.33) y escaneo completo de 65.535 puertos revelando 30 servicios TCP abiertos.',
+              tags: ['nmap -sn -n', 'tcpdump -nn -v', 'nmap -sS -sV -O -p-', 'curl -I', 'MITRE T1018 / T1040 / T1046']
+            },
+            {
+              title: 'Fase 02 — Análisis de Vulnerabilidades y Configuración',
+              text: 'Combinación de scripts Nmap NSE (--script vuln), auditoría web Nikto v2.6.1 (31 hallazgos HTTP incluyendo Apache 2.2.8, PHP 5.2.4, HTTP TRACE, /phpinfo.php y ausencia de CSP/HSTS), auditoría RPC/NFS (showmount -e revelando exportación raíz global / *) y correlación offline en Exploit-DB mediante SearchSploit.',
+              tags: ['nmap --script vuln', 'nikto v2.6.1', 'rpcinfo -p & showmount -e', 'searchsploit', 'MITRE T1595.002 / T1135']
+            },
+            {
+              title: 'Fase 03 — Validación Remota Controlada (Acceso Inicial)',
+              text: 'Validación de ejecución remota sin autenticación en distccd (TCP/3632, CVE-2004-2687) obteniendo shell interactiva sin privilegios (uid=1/daemon), junto a la validación independiente del backdoor vsFTPd 2.3.4 (CVE-2011-2523) y la exportación raíz NFS irrestricta (CWE-732).',
+              tags: ['CVE-2004-2687 (distccd)', 'CVE-2011-2523 (vsFTPd)', 'CWE-732 (NFS / *)', 'MITRE T1190 / T1195.002']
+            },
+            {
+              title: 'Fase 04 — Escalada Local de Privilegios y Post-Explotación Sanitizada',
+              text: 'Desde uid=1(daemon), la enumeración interna evaluó udev netlink (CVE-2009-1185) y pivotó a auditoría de binarios SUID (find / -perm -4000). Detectó /usr/bin/nmap v4.53 con SetUID root habilitado, elevando a euid=0(root). Verificó acceso a /root y /etc/shadow enmascarando hashes como [REDACTED_HASH].',
+              tags: ['find / -perm -4000', 'SUID /usr/bin/nmap', 'euid=0(root)', 'awk [REDACTED_HASH]', 'MITRE T1548.001 / T1005']
+            },
+            {
+              title: 'Fase 05 — Triaje Forense Purple / Blue Team',
+              text: 'La inspección defensiva demostró que ni el RCE en distccd ni la escalada SUID produjeron entradas en /var/log/auth.log. La detección se apoyó en correlacionar eventos distccd en syslog, sockets TCP/4444 establecidos, procesos huérfanos (PPid: 1) y /proc/7799/fd apuntando a /tmp/distcc_165f85cf.stderr (deleted).',
+              tags: ['ps aux & pstree -p', 'netstat -antp', '/proc/7799/fd', '/var/log/syslog vs auth.log', 'auditd & nftables']
+            }
+          ],
+          logTitles: {
+            isolation: '00_isolation.log — Verificación de Red Aislada VirtualBox',
+            recon: '01_nmap_passive.log — Fingerprinting TCP Pasivo y Escaneo Completo',
+            vuln: '02_vuln_audit.log — Correlación Nmap NSE y Nikto v2.6.1',
+            privesc: '03_privesc_redacted.log — Escalada SUID y Verificación Cero Credenciales',
+            forensics: '04_blueteam_proc.log — Inspección Forense Blue Team (/proc/7799)'
+          }
+        }
+      };
+
+      // Structured sanitized log lines (rendered purely via DOM createElement/textContent — zero innerHTML)
+      const logLines = {
+        isolation: [
+          [{ cls: 'hl-cmd', t: '$ ip route show' }],
+          [{ t: '192.168.56.0/24 dev eth0 proto kernel scope link src 192.168.56.11 metric 100' }],
+          [{ t: '' }],
+          [{ cls: 'hl-cmd', t: '$ ping -c 2 -W 2 8.8.8.8' }],
+          [{ cls: 'hl-ok', t: 'ping: connect: Network is unreachable' }],
+          [{ cls: 'hl-ok', t: '[OK] Confirmed: Zero external Internet routing (VirtualBox Internal Network)' }]
+        ],
+        recon: [
+          [{ cls: 'hl-cmd', t: "$ sudo tcpdump -i eth0 -nn -v 'src host 192.168.56.10 and tcp' -c 5" }],
+          [{ t: '17:40:37.787337 IP (' }, { cls: 'hl-warn', t: 'ttl 64' }, { t: ', flags [DF], proto TCP (6), length 44)' }],
+          [{ t: '    192.168.56.10.5900 > 192.168.56.11.63169: Flags [S.], ' }, { cls: 'hl-warn', t: 'win 5840, options [mss 1460]' }],
+          [{ t: '' }],
+          [{ cls: 'hl-cmd', t: '$ sudo nmap -sS -sV -O -p- --reason -n 192.168.56.10' }],
+          [{ t: '21/tcp   open  ftp        ' }, { cls: 'hl-crit', t: 'vsftpd 2.3.4' }],
+          [{ t: '80/tcp   open  http       Apache httpd 2.2.8 ((Ubuntu) DAV/2)' }],
+          [{ t: '2049/tcp open  nfs        ' }, { cls: 'hl-crit', t: '2-4 (RPC #100003) -> Export: / *' }],
+          [{ t: '3632/tcp open  distccd    ' }, { cls: 'hl-crit', t: 'distccd v1 ((GNU) 4.2.4)' }],
+          [{ t: 'OS details: ' }, { cls: 'hl-ok', t: 'Linux 2.6.9 - 2.6.33' }, { t: ' (30 TCP ports open)' }]
+        ],
+        vuln: [
+          [{ cls: 'hl-cmd', t: '$ sudo nmap -sV -p 21,3632 --script vuln -n 192.168.56.10' }],
+          [{ t: '21/tcp   open  ftp     vsftpd 2.3.4' }],
+          [{ t: '| ftp-vsftpd-backdoor: ' }, { cls: 'hl-crit', t: 'VULNERABLE (Exploitable) · CVE-2011-2523' }],
+          [{ t: '|   Results: ' }, { cls: 'hl-crit', t: 'uid=0(root) gid=0(root)' }],
+          [{ t: '' }],
+          [{ t: '3632/tcp open  distccd distccd v1' }],
+          [{ t: '| distcc-cve2004-2687: ' }, { cls: 'hl-crit', t: 'VULNERABLE (Exploitable) · CVE-2004-2687 · CVSSv2: 9.3' }],
+          [{ t: '|   Extra info: ' }, { cls: 'hl-warn', t: 'uid=1(daemon) gid=1(daemon)' }],
+          [{ t: '' }],
+          [{ cls: 'hl-cmd', t: '$ nikto -h http://192.168.56.10' }],
+          [{ t: '+ Server: Apache/2.2.8 (Ubuntu) DAV/2 · PHP/5.2.4 · ' }, { cls: 'hl-warn', t: '31 items reported' }, { t: ' (TRACE, /phpinfo.php, missing CSP/HSTS)' }]
+        ],
+        privesc: [
+          [{ cls: 'hl-dim', t: '[Initial Foothold via TCP/3632 -> Bind TCP/4444]' }],
+          [{ cls: 'hl-cmd', t: '$ id && hostname' }],
+          [{ cls: 'hl-warn', t: 'uid=1(daemon) gid=1(daemon) groups=1(daemon)' }, { t: ' · metasploitable' }],
+          [{ t: '' }],
+          [{ cls: 'hl-cmd', t: '$ find / -perm -4000 -type f 2>/dev/null | grep nmap' }],
+          [{ cls: 'hl-crit', t: '/usr/bin/nmap' }, { t: '  ' }, { cls: 'hl-dim', t: '(-rwsr-xr-x root:root · Nmap V. 4.53)' }],
+          [{ t: '' }],
+          [{ cls: 'hl-dim', t: '[After SUID Elevation]' }],
+          [{ cls: 'hl-cmd', t: '$ id && whoami' }],
+          [{ cls: 'hl-crit', t: 'uid=1(daemon) gid=1(daemon) euid=0(root)' }, { t: ' -> ' }, { cls: 'hl-crit', t: 'root' }],
+          [{ t: '' }],
+          [{ cls: 'hl-cmd', t: "$ head -n 4 /etc/shadow | awk -F: '{print $1 \":[REDACTED_HASH]:\" $3 \":\" $4 \":\" $5}'" }],
+          [{ cls: 'hl-ok', t: 'root:[REDACTED_HASH]:14747:0:99999' }],
+          [{ cls: 'hl-ok', t: 'daemon:[REDACTED_HASH]:14684:0:99999' }]
+        ],
+        forensics: [
+          [{ cls: 'hl-cmd', t: '# /proc/7799/status' }],
+          [{ t: 'Name:   perl' }],
+          [{ cls: 'hl-crit', t: 'PPid:   1' }, { t: '  ' }, { cls: 'hl-dim', t: '(Orphaned daemonized process)' }],
+          [{ t: 'Uid:    1   1   1   1  ' }, { cls: 'hl-dim', t: '(daemon)' }],
+          [{ t: 'CapEff: 0000000000000000' }],
+          [{ t: '' }],
+          [{ cls: 'hl-cmd', t: '# ls -la /proc/7799/cwd /proc/7799/exe /proc/7799/fd' }],
+          [{ t: '/proc/7799/cwd -> ' }, { cls: 'hl-warn', t: '/tmp' }],
+          [{ t: '/proc/7799/exe -> /usr/bin/perl' }],
+          [{ t: '0 -> ' }, { cls: 'hl-crit', t: 'socket:[25613]' }, { t: '  ' }, { cls: 'hl-dim', t: '(192.168.56.10:4444 ESTABLISHED)' }],
+          [{ t: '2 -> ' }, { cls: 'hl-crit', t: '/tmp/distcc_165f85cf.stderr (deleted)' }, { t: '  ' }, { cls: 'hl-ok', t: '<-- Attribution to distccd vector!' }]
+        ]
+      };
+
+      let currentLang = 'pt-br';
+      let currentStageIdx = 0;
+      let currentLogKey = 'isolation';
+
+      function getInitialLang() {
+        const params = new URLSearchParams(window.location.search);
+        const qLang = params.get('lang');
+        if (qLang && i18n[qLang]) return qLang;
+        try {
+          const saved = localStorage.getItem('language');
+          if (saved && i18n[saved]) return saved;
+        } catch (_) {}
+        return 'pt-br';
+      }
+
+      function renderStage(idx) {
+        currentStageIdx = idx;
+        const stageBtns = document.querySelectorAll('.step-btn');
+        stageBtns.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.getAttribute('data-stage')) === idx);
+        });
+
+        const dict = i18n[currentLang] || i18n['pt-br'];
+        const s = dict.stages[idx];
+        const container = document.getElementById('stage-detail');
+        if (!container || !s) return;
+
+        container.replaceChildren();
+        const h3 = document.createElement('h3');
+        h3.className = 'stage-detail-title';
+        h3.textContent = s.title;
+
+        const p = document.createElement('p');
+        p.className = 'stage-detail-text';
+        p.textContent = s.text;
+
+        const tagWrap = document.createElement('div');
+        tagWrap.className = 'stage-detail-tags';
+        s.tags.forEach((tagText) => {
+          const span = document.createElement('span');
+          span.className = 'pill blue';
+          span.textContent = tagText;
+          tagWrap.appendChild(span);
+        });
+
+        container.append(h3, p, tagWrap);
+      }
+
+      function renderLog(key) {
+        currentLogKey = key;
+        document.querySelectorAll('.term-tabs .tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-log') === key);
+        });
+
+        const dict = i18n[currentLang] || i18n['pt-br'];
+        const titleEl = document.getElementById('term-filename');
+        const bodyEl = document.getElementById('term-content');
+        if (titleEl) titleEl.textContent = dict.logTitles[key] || key;
+        if (!bodyEl) return;
+
+        bodyEl.replaceChildren();
+        const lines = logLines[key] || [];
+        lines.forEach((segments, lineIdx) => {
+          segments.forEach((seg) => {
+            if (seg.cls) {
+              const span = document.createElement('span');
+              span.className = seg.cls;
+              span.textContent = seg.t;
+              bodyEl.appendChild(span);
+            } else {
+              bodyEl.appendChild(document.createTextNode(seg.t));
+            }
+          });
+          if (lineIdx < lines.length - 1) {
+            bodyEl.appendChild(document.createTextNode('\n'));
+          }
+        });
+      }
+
+      function applyLanguage(lang) {
+        if (!i18n[lang]) lang = 'pt-br';
+        currentLang = lang;
+        const dict = i18n[lang];
+
+        document.documentElement.lang = lang === 'pt-br' ? 'pt-BR' : lang;
+        document.title = dict.pageTitle;
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+        });
+
+        try {
+          localStorage.setItem('language', lang);
+        } catch (_) {}
+
+        renderStage(currentStageIdx);
+        renderLog(currentLogKey);
+      }
+
+      // Theme sync with main portfolio
+      function applyTheme(theme) {
+        const isLight = theme === 'light';
+        document.documentElement.classList.toggle('light-mode', isLight);
+        document.body.classList.toggle('light-mode', isLight);
+        try {
+          localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        } catch (_) {}
+      }
+
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem('theme') || 'dark';
+      } catch (_) {}
+      applyTheme(savedTheme);
+
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+          applyTheme(next);
+        });
+      }
+
+      // Language buttons
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyLanguage(btn.getAttribute('data-lang'));
+        });
+      });
+
+      // Kill Chain stage buttons
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderStage(Number(btn.getAttribute('data-stage')));
+        });
+      });
+
+      // Log tabs
+      document.querySelectorAll('.term-tabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderLog(btn.getAttribute('data-log'));
+        });
+      });
+
+      // Remediation filters
+      document.querySelectorAll('.filter-bar .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-bar .tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.mit-item').forEach((item) => {
+            item.classList.toggle('hidden', cat !== 'all' && item.getAttribute('data-cat') !== cat);
+          });
+        });
+      });
+
+      // Animated Cyber Network Canvas
+      const canvas = document.getElementById('cyber-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let nodes = [];
+        const mouse = { x: -999, y: -999 };
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          const count = Math.min(65, Math.floor((canvas.width * canvas.height) / 22000));
+          nodes = Array.from({ length: count }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.45,
+            vy: (Math.random() - 0.5) * 0.45,
+            r: Math.random() * 1.8 + 1
+          }));
+        }
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        });
+        resize();
+
+        function drawNet() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
+            if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+            ctx.fill();
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d < 135) {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.strokeStyle = 'rgba(56, 189, 248, ' + ((1 - d / 135) * 0.22).toFixed(3) + ')';
+                ctx.stroke();
+              }
+            }
+            const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+            if (dm < 150) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = 'rgba(244, 63, 94, ' + ((1 - dm / 150) * 0.45).toFixed(3) + ')';
+              ctx.stroke();
+            }
+          }
+          requestAnimationFrame(drawNet);
+        }
+        drawNet();
+      }
+
+      // Scroll Reveal & Animated Bars/Counters
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            entry.target.querySelectorAll('.bar-fill').forEach((bar) => {
+              bar.style.width = bar.getAttribute('data-width');
+            });
+          }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('section').forEach((s) => observer.observe(s));
+
+      document.querySelectorAll('[data-count]').forEach((el) => {
+        const target = Number(el.getAttribute('data-count'));
+        let cur = 0;
+        const step = Math.max(1, Math.ceil(target / 24));
+        const iv = setInterval(() => {
+          cur = Math.min(target, cur + step);
+          el.textContent = String(cur);
+          if (cur >= target) clearInterval(iv);
+        }, 35);
+      });
+
+      // Initialize language, stage 0 and log 0
+      applyLanguage(getInitialLang());
+    })();
+  </script>
+</body>
+</html>

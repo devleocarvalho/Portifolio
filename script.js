@@ -542,7 +542,7 @@ function initPortfolio() {
     card.innerHTML = `
       <div class="project-image cyber-project-image">
         <img src="${cProj.image}" alt="${escapeText(langData.title)}" loading="lazy">
-        <span class="cyber-card-badge"><i class="fas fa-shield-halved"></i> ${escapeText(cProj.badge)}</span>
+        <span class="cyber-card-badge"><i class="fas fa-shield-halved"></i> ${escapeText(cProj.badge)}</span>${cProj.caseStudyUrl ? `\n        <a href="${escapeText(cProj.caseStudyUrl)}" class="cyber-casestudy-pill" target="_blank" rel="noopener noreferrer" title="${escapeText(translations[currentLang]?.viewFullCaseStudy || 'Case Study Interativo Completo')}"><i class="fas fa-arrow-up-right-from-square"></i> Case Study</a>` : ''}
       </div>
       <div class="project-body">
         <h3>${escapeText(langData.title)}</h3>
@@ -712,6 +712,12 @@ function initPortfolio() {
       labBadge: 'Simulação Interativa em Tempo Real'
     };
 
+    const caseStudyBtnHtml = cProj.caseStudyUrl
+      ? `<a href="${escapeText(cProj.caseStudyUrl)}" class="btn btn-primary btn-cyber-casestudy" target="_blank" rel="noopener noreferrer">
+           <i class="fas fa-arrow-up-right-from-square"></i> ${escapeText(t.viewFullCaseStudy || 'Case Study Interativo Completo')}
+         </a>`
+      : '';
+
     if (mode === 'details') {
       // MODO 2: Fluxograma Explicativo Animado + Arquitetura Técnica
       if (detailsModalIcon) detailsModalIcon.innerHTML = '<i class="fas fa-project-diagram"></i>';
@@ -736,7 +742,8 @@ function initPortfolio() {
         </div>
 
         <div class="details-modal-footer">
-          <button type="button" class="btn btn-primary btn-cyber-dossier" data-cyber-id="${cProj.id}">
+          ${caseStudyBtnHtml}
+          <button type="button" class="btn btn-outline btn-cyber-dossier" data-cyber-id="${cProj.id}">
             <i class="fas fa-arrow-left"></i> ${escapeText(labels.switchToProject)}
           </button>
         </div>
@@ -788,6 +795,7 @@ function initPortfolio() {
         </div>
 
         <div class="details-modal-footer">
+          ${caseStudyBtnHtml}
           <button type="button" class="btn btn-outline btn-cyber-details" data-cyber-id="${cProj.id}">
             <i class="fas fa-project-diagram"></i> ${escapeText(labels.switchToDetails)}
           </button>
@@ -882,7 +890,7 @@ function initPortfolio() {
       hubCard.innerHTML = `
         <div class="project-image cyber-hub-image cyber-hub-open-trigger" role="button" tabindex="0">
           <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=900" alt="Cybersecurity & DevSecOps Hub" loading="lazy">
-          <span class="cyber-hub-badge"><i class="fas fa-shield-halved"></i> <span data-key="cyberHubBadge">11 Projetos & Laboratórios</span></span>
+          <span class="cyber-hub-badge"><i class="fas fa-shield-halved"></i> <span data-key="cyberHubBadge">12 Projetos & Laboratórios</span></span>
         </div>
         <div class="project-body">
           <h3 data-key="cyberHubTitle">Hub de Cibersegurança, Forense & DevSecOps</h3>
@@ -890,13 +898,13 @@ function initPortfolio() {
           <div class="project-mini-tags">
             <span class="tech-tag-mini">DevSecOps CI/CD</span>
             <span class="tech-tag-mini">TLS 1.3 & mTLS</span>
-            <span class="tech-tag-mini">Red & Blue Team</span>
+            <span class="tech-tag-mini">Purple Team / MITRE</span>
             <span class="tech-tag-mini">VeraCrypt Forensics</span>
             <span class="tech-tag-mini">OWASP ZAP / Lynis</span>
           </div>
           <div class="project-footer">
             <button type="button" class="btn btn-primary cyber-hub-open-trigger" style="width: 100%; justify-content: center;">
-              <i class="fas fa-shield-halved"></i> <span data-key="cyberHubBtn">Acessar Projetos de Cibersegurança (11)</span>
+              <i class="fas fa-shield-halved"></i> <span data-key="cyberHubBtn">Acessar Projetos de Cibersegurança (12)</span>
             </button>
           </div>
         </div>
@@ -904,7 +912,7 @@ function initPortfolio() {
       projectsContainer.appendChild(hubCard);
     }
 
-    // Quando o filtro 'cyber' está ativo, renderiza também os 11 projetos de Cibersegurança diretamente na grade
+    // Quando o filtro 'cyber' está ativo, renderiza também os 12 projetos de Cibersegurança diretamente na grade
     if (filter === 'cyber') {
       cyberProjectsData.forEach((cProj) => {
         const card = createCyberProjectCard(cProj, currentLang);

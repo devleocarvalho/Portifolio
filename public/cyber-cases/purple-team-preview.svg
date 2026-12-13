@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="PurpleOps Lab Red Team and Blue Team Forensic Case Study Preview">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060913"/>
+      <stop offset="55%" stop-color="#0c1222"/>
+      <stop offset="100%" stop-color="#130d24"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="52%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="barCrit" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="barHigh" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  <rect width="800" height="450" fill="url(#grid)"/>
+  <circle cx="670" cy="95" r="190" fill="url(#glowRed)"/>
+  <circle cx="150" cy="370" r="210" fill="url(#glowBlue)"/>
+
+  <!-- Subtle cyber network lines -->
+  <g stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.2">
+    <line x1="60" y1="70" x2="170" y2="115"/>
+    <line x1="170" y1="115" x2="90" y2="210"/>
+    <line x1="650" y1="60" x2="735" y2="140"/>
+    <line x1="735" y1="140" x2="680" y2="230"/>
+    <line x1="600" y1="365" x2="740" y2="395"/>
+  </g>
+  <g fill="#38bdf8" fill-opacity="0.65">
+    <circle cx="60" cy="70" r="3"/>
+    <circle cx="170" cy="115" r="2.5"/>
+    <circle cx="90" cy="210" r="2.5"/>
+    <circle cx="650" cy="60" r="3"/>
+    <circle cx="735" cy="140" r="3"/>
+    <circle cx="680" cy="230" r="2.5"/>
+    <circle cx="740" cy="395" r="2.5"/>
+  </g>
+
+  <!-- Eyebrow Pill -->
+  <rect x="44" y="38" width="360" height="28" rx="14" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+  <circle cx="61" cy="52" r="4.5" fill="#f43f5e"/>
+  <text x="74" y="56" fill="#7dd3fc" font-family="'Consolas','Fira Code',monospace" font-size="11.5" font-weight="700" letter-spacing="0.6">OFFSEC // PURPLE TEAM LAB · 192.168.56.0/24</text>
+
+  <!-- Title -->
+  <text x="44" y="106" fill="url(#titleGrad)" font-family="'Segoe UI',system-ui,sans-serif" font-size="30" font-weight="800">Red Team &amp; Blue Team Forensics</text>
+  <text x="44" y="132" fill="#94a3b8" font-family="'Segoe UI',system-ui,sans-serif" font-size="14" font-weight="500">Black-Box Intrusion · NIST SP 800-115 · MITRE ATT&amp;CK · /proc Correlation</text>
+
+  <!-- 4 KPI Cards -->
+  <g font-family="'Consolas','Fira Code',monospace">
+    <rect x="44" y="156" width="168" height="74" rx="12" fill="#0f172a" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.35"/>
+    <text x="60" y="191" fill="#38bdf8" font-size="26" font-weight="800">30</text>
+    <text x="60" y="213" fill="#94a3b8" font-family="'Segoe UI',sans-serif" font-size="11.5">Exposed TCP Ports</text>
+
+    <rect x="226" y="156" width="168" height="74" rx="12" fill="#0f172a" fill-opacity="0.82" stroke="#f43f5e" stroke-opacity="0.4"/>
+    <text x="242" y="191" fill="#f43f5e" font-size="26" font-weight="800">9.8</text>
+    <text x="242" y="213" fill="#94a3b8" font-family="'Segoe UI',sans-serif" font-size="11.5">Peak CVSS v3.1</text>
+
+    <rect x="408" y="156" width="168" height="74" rx="12" fill="#0f172a" fill-opacity="0.82" stroke="#f59e0b" stroke-opacity="0.4"/>
+    <text x="424" y="191" fill="#fbbf24" font-size="26" font-weight="800">4</text>
+    <text x="424" y="213" fill="#94a3b8" font-family="'Segoe UI',sans-serif" font-size="11.5">Critical / High CVEs</text>
+
+    <rect x="590" y="156" width="166" height="74" rx="12" fill="#0f172a" fill-opacity="0.82" stroke="#10b981" stroke-opacity="0.45"/>
+    <text x="606" y="191" fill="#34d399" font-size="26" font-weight="800">0</text>
+    <text x="606" y="213" fill="#94a3b8" font-family="'Segoe UI',sans-serif" font-size="11.5">auth.log Alerts (/proc)</text>
+  </g>
+
+  <!-- Left Panel: CVSS Findings Bars -->
+  <rect x="44" y="250" width="350" height="162" rx="14" fill="#0f172a" fill-opacity="0.84" stroke="#94a3b8" stroke-opacity="0.18"/>
+  <text x="62" y="276" fill="#e2e8f0" font-family="'Segoe UI',sans-serif" font-size="12.5" font-weight="700">VALIDATED FINDINGS · CVSS v3.1</text>
+
+  <text x="62" y="300" fill="#cbd5e1" font-family="'Consolas',monospace" font-size="11">vsFTPd 2.3.4 Backdoor (CVE-2011-2523)</text>
+  <text x="352" y="300" fill="#fb7185" font-family="'Consolas',monospace" font-size="11" font-weight="700">9.8</text>
+  <rect x="62" y="306" width="314" height="7" rx="3.5" fill="#1e293b"/>
+  <rect x="62" y="306" width="308" height="7" rx="3.5" fill="url(#barCrit)"/>
+
+  <text x="62" y="332" fill="#cbd5e1" font-family="'Consolas',monospace" font-size="11">Unrestricted NFS / * (CWE-732)</text>
+  <text x="352" y="332" fill="#fb7185" font-family="'Consolas',monospace" font-size="11" font-weight="700">9.8</text>
+  <rect x="62" y="338" width="314" height="7" rx="3.5" fill="#1e293b"/>
+  <rect x="62" y="338" width="308" height="7" rx="3.5" fill="url(#barCrit)"/>
+
+  <text x="62" y="364" fill="#cbd5e1" font-family="'Consolas',monospace" font-size="11">distccd Unauth RCE (CVE-2004-2687)</text>
+  <text x="352" y="364" fill="#fbbf24" font-family="'Consolas',monospace" font-size="11" font-weight="700">9.3</text>
+  <rect x="62" y="370" width="314" height="7" rx="3.5" fill="#1e293b"/>
+  <rect x="62" y="370" width="292" height="7" rx="3.5" fill="url(#barHigh)"/>
+
+  <text x="62" y="394" fill="#cbd5e1" font-family="'Consolas',monospace" font-size="11">SUID /usr/bin/nmap PrivEsc (CWE-250)</text>
+  <text x="352" y="394" fill="#fbbf24" font-family="'Consolas',monospace" font-size="11" font-weight="700">7.8</text>
+  <rect x="62" y="400" width="314" height="7" rx="3.5" fill="#1e293b"/>
+  <rect x="62" y="400" width="245" height="7" rx="3.5" fill="url(#barHigh)"/>
+
+  <!-- Right Panel: Forensic Terminal Snippet -->
+  <rect x="412" y="250" width="344" height="162" rx="14" fill="#050811" stroke="#38bdf8" stroke-opacity="0.28"/>
+  <rect x="412" y="250" width="344" height="28" rx="14" fill="#0f172a"/>
+  <rect x="412" y="266" width="344" height="12" fill="#0f172a"/>
+  <circle cx="430" cy="264" r="4.2" fill="#ef4444"/>
+  <circle cx="444" cy="264" r="4.2" fill="#f59e0b"/>
+  <circle cx="458" cy="264" r="4.2" fill="#10b981"/>
+  <text x="476" y="268" fill="#94a3b8" font-family="'Consolas',monospace" font-size="10.5">04_blueteam_proc.log — /proc/7799</text>
+
+  <g font-family="'Consolas','Fira Code',monospace" font-size="10.8">
+    <text x="428" y="300" fill="#38bdf8" font-weight="700">$ ls -la /proc/7799/fd</text>
+    <text x="428" y="320" fill="#cbd5e1">Name: perl · <tspan fill="#fb7185" font-weight="700">PPid: 1</tspan> (daemon)</text>
+    <text x="428" y="340" fill="#cbd5e1">0 -&gt; <tspan fill="#fb7185" font-weight="700">socket:[25613]</tspan> (:4444 ESTAB)</text>
+    <text x="428" y="360" fill="#cbd5e1">2 -&gt; <tspan fill="#fbbf24">/tmp/distcc_165f.stderr</tspan></text>
+    <text x="428" y="382" fill="#34d399" font-weight="700">[OK] Attributed to distccd TCP/3632</text>
+    <text x="428" y="400" fill="#a855f7">[REDACTED_HASH] · Zero Creds Exposed</text>
+  </g>
+</svg>

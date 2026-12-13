@@ -3720,3 +3720,42 @@ body.light-mode .project-card-badge {
   color: var(--primary);
   box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
 }
+
+
+/* Badge & CTA para Case Study Interativo Completo */
+.cyber-casestudy-pill {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.92), rgba(168, 85, 247, 0.92));
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  z-index: 3;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cyber-casestudy-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(244, 63, 94, 0.55);
+  color: #ffffff;
+}
+
+.btn-cyber-casestudy {
+  background: linear-gradient(135deg, #e11d48, #7c3aed);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.btn-cyber-casestudy:hover {
+  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.4);
+  transform: translateY(-2px);
+}

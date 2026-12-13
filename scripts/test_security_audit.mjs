@@ -74,8 +74,10 @@ try {
     "script.js",
     "translations.js",
     "projects-details.js",
+    "cyber-labs.js",
     "vite.config.js",
-    path.join("api", "contact.js")
+    path.join("api", "contact.js"),
+    path.join("public", "cyber-cases", "purple-team-blackbox.html")
   ];
 
   const secretPatterns = [
@@ -195,16 +197,25 @@ try {
   }
   assert(allProjectsHaveDetails, "All 35 Portfolio Projects have complete tech stack details in PT-BR, EN, and ES");
 
-  // Verify all 11 Cybersecurity projects have complete trilingual dossiers and existing PDF reports
-  assert(cyberProjectsData.length === 11, `All 11 Cybersecurity Projects registered (found ${cyberProjectsData.length})`);
+  // Verify all 12 Cybersecurity projects have complete trilingual dossiers and existing local assets
+  assert(cyberProjectsData.length === 12, `All 12 Cybersecurity Projects registered (found ${cyberProjectsData.length})`);
 
   let cyberDossiersValid = true;
   let missingPdfs = [];
+  let missingCaseStudies = [];
+  let unsafeCaseStudies = [];
+  let missingLocalImages = [];
   for (const cProj of cyberProjectsData) {
     for (const lang of langs) {
       const lData = cProj[lang];
       if (!lData || !lData.title || !lData.shortDesc || !lData.scenario || !lData.architecture || !Array.isArray(lData.highlights)) {
         cyberDossiersValid = false;
+      }
+    }
+    if (cProj.image && cProj.image.startsWith("/")) {
+      const imgDiskPath = path.join(rootDir, "public", cProj.image.replace(/^\//, ""));
+      if (!fs.existsSync(imgDiskPath)) {
+        missingLocalImages.push(cProj.image);
       }
     }
     if (cProj.reportPdf) {
@@ -213,14 +224,28 @@ try {
         missingPdfs.push(cProj.reportPdf);
       }
     }
+    if (cProj.caseStudyUrl) {
+      const csDiskPath = path.join(rootDir, "public", cProj.caseStudyUrl.replace(/^\//, ""));
+      if (!fs.existsSync(csDiskPath)) {
+        missingCaseStudies.push(cProj.caseStudyUrl);
+      } else {
+        const csHtml = fs.readFileSync(csDiskPath, "utf8");
+        if (/\sonclick\s*=/i.test(csHtml) || /\.innerHTML\s*=/i.test(csHtml)) {
+          unsafeCaseStudies.push(cProj.caseStudyUrl);
+        }
+      }
+    }
   }
-  assert(cyberDossiersValid, "All 11 Cybersecurity Projects have complete trilingual technical dossiers (PT/EN/ES)");
+  assert(cyberDossiersValid, "All 12 Cybersecurity Projects have complete trilingual technical dossiers (PT/EN/ES)");
+  assert(missingLocalImages.length === 0, "All local Cybersecurity preview assets exist in public/", missingLocalImages.join(", "));
   assert(missingPdfs.length === 0, "All linked Cybersecurity PDF Technical Reports exist in public/cyber-reports/", missingPdfs.join(", "));
+  assert(missingCaseStudies.length === 0, "All linked Interactive Cybersecurity Case Studies exist in public/cyber-cases/", missingCaseStudies.join(", "));
+  assert(unsafeCaseStudies.length === 0, "All Interactive Case Study HTML pages enforce zero inline onclick and zero innerHTML sinks", unsafeCaseStudies.join(", "));
 
-  // Verify all 11 Cybersecurity Interactive Animated Flowcharts
+  // Verify all 12 Cybersecurity Interactive Animated Flowcharts
   const { cyberFlowchartData, getCyberInteractiveLabHtml } = await loadEsmFile("cyber-labs.js");
   const cyberFlowchartKeys = Object.keys(cyberFlowchartData);
-  assert(cyberFlowchartKeys.length === 11, `All 11 Cybersecurity Flowcharts registered in cyber-labs.js (found ${cyberFlowchartKeys.length})`);
+  assert(cyberFlowchartKeys.length === 12, `All 12 Cybersecurity Flowcharts registered in cyber-labs.js (found ${cyberFlowchartKeys.length})`);
 
   let allFlowchartsValid = true;
   let allConclusionsValid = true;
@@ -244,8 +269,8 @@ try {
       }
     }
   }
-  assert(allFlowchartsValid, "All 11 Cybersecurity Projects have complete Animated Explanatory Flowcharts in PT-BR, EN, and ES");
-  assert(allConclusionsValid, "All 11 Cybersecurity Projects have complete Architectural Conclusions & Verdicts (Safe/Threat) in PT, EN, ES");
+  assert(allFlowchartsValid, "All 12 Cybersecurity Projects have complete Animated Explanatory Flowcharts in PT-BR, EN, and ES");
+  assert(allConclusionsValid, "All 12 Cybersecurity Projects have complete Architectural Conclusions & Verdicts (Safe/Threat) in PT, EN, ES");
 } catch (err) {
   assert(false, "Verifying trilingual data and cybersecurity assets", err.message);
 }

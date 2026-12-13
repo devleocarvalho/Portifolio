@@ -1,6 +1,6 @@
 // ============================================================================
 // Laboratórios, Demonstrações & Fluxogramas Explicativos Animados
-// Portfólio de Cibersegurança, Criptografia & DevSecOps (11 Projetos)
+// Portfólio de Cibersegurança, Criptografia & DevSecOps (12 Projetos)
 // Inclui Conclusões Arquiteturais, Vereditos Técnicos e Métricas Validadas
 // ============================================================================
 
@@ -10,9 +10,217 @@ function escapeHtml(str) {
 }
 
 // ----------------------------------------------------------------------------
-// Banco de Dados Estruturado dos Fluxogramas dos 11 Projetos com Conclusões
+// Banco de Dados Estruturado dos Fluxogramas dos 12 Projetos com Conclusões
 // ----------------------------------------------------------------------------
 export const cyberFlowchartData = {
+  // 12. PurpleOps Lab — Black-Box Red Team Intrusion & Blue Team Forensic Correlation
+  'cyber-purple-lab': {
+    id: 'cyber-purple-lab',
+    code: 'PURPLE-TEAM-12',
+    scenarios: {
+      safe: {
+        label: { 'pt-br': 'Ciclo Purple Team (Forense Validada)', en: 'Purple Team Cycle (Forensics Validated)', es: 'Ciclo Purple Team (Forense Validado)' },
+        banner: {
+          'pt-br': 'Laboratório Isolado (192.168.56.0/24): Ciclo completo NIST SP 800-115 — Red Team Black-Box sem credenciais + correlação forense /proc/7799 vs auth.log.',
+          en: 'Air-Gapped Lab (192.168.56.0/24): End-to-end NIST SP 800-115 lifecycle — Zero-credentials Red Team assessment + /proc/7799 vs auth.log forensic correlation.',
+          es: 'Laboratorio Aislado (192.168.56.0/24): Ciclo completo NIST SP 800-115 — Evaluación Red Team sin credenciales + correlación forense /proc/7799 vs auth.log.'
+        },
+        badge: { 'pt-br': 'Telemetria Purple Team & Playbook Validados', en: 'Purple Team Telemetry & Playbook Validated', es: 'Telemetría Purple Team y Playbook Validados' }
+      },
+      threat: {
+        label: { 'pt-br': 'Defesa Pós-Hardening (Bloqueio Blue Team)', en: 'Post-Hardening Defense (Blue Team Block)', es: 'Defensa Post-Bastionado (Bloqueo Blue Team)' },
+        banner: {
+          'pt-br': 'Cenário Defensivo Ativo: Adversário tenta repetir RCE em distccd/vsFTPd e escalada SUID após o playbook — interceptado por nftables default-deny e auditd!',
+          en: 'Active Defense Scenario: Adversary replays distccd/vsFTPd RCE and SUID PrivEsc post-remediation — blocked by default-deny nftables and auditd SIEM rules!',
+          es: 'Escenario Defensivo Activo: Adversario intenta repetir RCE en distccd/vsFTPd y escalada SUID tras remediación — bloqueado por nftables y reglas auditd!'
+        },
+        badge: { 'pt-br': 'Intrusão Neutralizada (nftables + auditd)', en: 'Intrusion Neutralized (nftables + auditd)', es: 'Intrusión Neutralizada (nftables + auditd)' }
+      }
+    },
+    conclusions: {
+      safe: {
+        verdict: {
+          'pt-br': 'CORRELAÇÃO PURPLE TEAM VALIDADA: 0 ALERTAS EM auth.log — ATRIBUIÇÃO EXATA VIA /proc/7799',
+          en: 'PURPLE TEAM CORRELATION VALIDATED: 0 ALERTS IN auth.log — EXACT /proc/7799 ATTRIBUTION',
+          es: 'CORRELACIÓN PURPLE TEAM VALIDADA: 0 ALERTAS EN auth.log — ATRIBUCIÓN EXACTA VÍA /proc/7799'
+        },
+        summary: {
+          'pt-br': 'O exercício em laboratório isolado provou que monitorar apenas /var/log/auth.log cria um ponto cego fatal diante de RCE em serviços (distccd CVE-2004-2687) e escalada local via SUID (/usr/bin/nmap). A correlação forense entre syslog, sockets TCP/4444, processos órfãos (PPid: 1) e descritores deletados em /proc/7799/fd garantiu atribuição completa e embasou um playbook priorizado P1/P2/Blue Team com zero credenciais expostas.',
+          en: 'This air-gapped lab assessment proved that relying solely on /var/log/auth.log leaves a critical blind spot against service RCE (distccd CVE-2004-2687) and SUID privilege escalation (/usr/bin/nmap). Correlating syslog entries, TCP/4444 sockets, orphaned processes (PPid: 1), and deleted descriptors in /proc/7799/fd delivered full vector attribution and a prioritized P1/P2/Blue Team remediation playbook with zero exposed credentials.',
+          es: 'El ejercicio en laboratorio aislado demostró que monitorizar únicamente /var/log/auth.log genera un punto ciego crítico ante RCE en servicios (distccd CVE-2004-2687) y escalada SUID (/usr/bin/nmap). Correlacionar syslog, sockets TCP/4444, procesos huérfanos (PPid: 1) y descriptores eliminados en /proc/7799/fd permitió atribución exacta y un playbook priorizado P1/P2/Blue Team sin exponer credenciales.'
+        },
+        metrics: [
+          { icon: 'fas fa-network-wired', val: '30 Portas TCP', label: { 'pt-br': 'Superfície Mapeada', en: 'Exposed Services Mapped', es: 'Servicios Mapeados' } },
+          { icon: 'fas fa-triangle-exclamation', val: 'CVSS 9.8 Pico', label: { 'pt-br': '4 Achados Crít./Altos', en: '4 Critical/High Findings', es: '4 Hallazgos Crít./Altos' } },
+          { icon: 'fas fa-eye-slash', val: '0 em auth.log', label: { 'pt-br': 'Atribuição via /proc', en: '/proc Attribution', es: 'Atribución vía /proc' } },
+          { icon: 'fas fa-user-shield', val: 'Zero Creds', label: { 'pt-br': 'Hashes [REDACTED]', en: 'Hashes [REDACTED]', es: 'Hashes [REDACTED]' } }
+        ],
+        compliance: ['NIST SP 800-115', 'MITRE ATT&CK', 'CVSS v3.1', 'Zero Credentials Exposed']
+      },
+      threat: {
+        verdict: {
+          'pt-br': 'INTRUSÃO BLOQUEADA PÓS-HARDENING: ZERO SHELLS E ALERTA SIEM EM TEMPO REAL',
+          en: 'POST-HARDENING INTRUSION BLOCKED: ZERO SHELLS & REAL-TIME SIEM ALERT',
+          es: 'INTRUSIÓN BLOQUEADA POST-BASTIONADO: CERO SHELLS Y ALERTA SIEM EN TIEMPO REAL'
+        },
+        summary: {
+          'pt-br': 'Após a aplicação do Playbook P1/P2 e controles Blue Team, a purga de vsftpd 2.3.4 e distccd, revogação da exportação NFS / *, remoção do bit SUID do nmap (chmod u-s), firewall nftables default-deny e regras auditd para uid < 1000 neutralizaram integralmente a cadeia de ataque na fase de acesso inicial.',
+          en: 'After enforcing the P1/P2 Playbook and Blue Team detections, purging vsftpd 2.3.4 and distccd, revoking the global NFS / * export, stripping SUID from nmap (chmod u-s), enforcing default-deny nftables, and monitoring uid < 1000 via auditd completely stopped the kill chain at Initial Access.',
+          es: 'Tras aplicar el Playbook P1/P2 y controles Blue Team, la purga de vsftpd 2.3.4 y distccd, revocación de NFS / *, eliminación del bit SUID en nmap (chmod u-s), firewall nftables default-deny y reglas auditd para uid < 1000 detuvieron la intrusión por completo en Acceso Inicial.'
+        },
+        metrics: [
+          { icon: 'fas fa-ban', val: 'TCP/3632 & 21', label: { 'pt-br': 'Serviços Purgados', en: 'Services Purged', es: 'Servicios Purgados' } },
+          { icon: 'fas fa-lock', val: 'chmod u-s', label: { 'pt-br': 'SUID nmap Removido', en: 'SUID nmap Stripped', es: 'SUID nmap Eliminado' } },
+          { icon: 'fas fa-bell', val: 'auditd SIEM', label: { 'pt-br': 'Alerta uid < 1000', en: 'uid < 1000 Trigger', es: 'Alerta uid < 1000' } },
+          { icon: 'fas fa-shield-halved', val: 'nftables Deny', label: { 'pt-br': 'Egress :4444 Bloqueado', en: 'Egress :4444 Dropped', es: 'Egress :4444 Bloqueado' } }
+        ],
+        compliance: ['NIST SP 800-115 Remediation', 'CIS Linux Benchmark', 'auditd Process Auditing', 'Least Privilege Hardening']
+      }
+    },
+    nodes: [
+      {
+        id: 'recon',
+        icon: 'fas fa-satellite-dish',
+        title: { 'pt-br': 'Reconhecimento Black-Box', en: 'Black-Box Reconnaissance', es: 'Reconocimiento Black-Box' },
+        tech: 'T1018 · T1040 · T1046',
+        what: {
+          'pt-br': 'Descoberta de host na sub-rede VirtualBox isolada (192.168.56.0/24), fingerprinting TCP passivo com tcpdump e varredura completa das 65.535 portas TCP via Nmap.',
+          en: 'Host discovery on the isolated VirtualBox subnet (192.168.56.0/24), passive TCP fingerprinting via tcpdump, and full 65,535 TCP port sweep with Nmap.',
+          es: 'Descubrimiento de hosts en la subred aislada VirtualBox (192.168.56.0/24), fingerprinting TCP pasivo con tcpdump y escaneo de 65.535 puertos TCP con Nmap.'
+        },
+        mechanism: {
+          'pt-br': 'Verificação de isolamento air-gapped (0 rotas externas) + análise passiva de TTL 64, Window 5840 e MSS 1460 confirmada por nmap -sS -sV -O -p-.',
+          en: 'Air-gapped isolation check (zero external routing) + passive TTL 64, Window 5840, and MSS 1460 analysis confirmed via nmap -sS -sV -O -p-.',
+          es: 'Verificación de aislamiento air-gapped (sin salida externa) + análisis pasivo de TTL 64, Window 5840 y MSS 1460 confirmado con nmap -sS -sV -O -p-.'
+        },
+        safeResult: {
+          'pt-br': 'Alvo 192.168.56.10 mapeado: Linux 2.6.9–2.6.33 com 30 serviços TCP expostos (SSH, FTP, NFS, distccd, Apache, MySQL)',
+          en: 'Target 192.168.56.10 mapped: Linux 2.6.9–2.6.33 exposing 30 open TCP services (SSH, FTP, NFS, distccd, Apache, MySQL)',
+          es: 'Objetivo 192.168.56.10 mapeado: Linux 2.6.9–2.6.33 con 30 servicios TCP abiertos (SSH, FTP, NFS, distccd, Apache, MySQL)'
+        },
+        threatResult: {
+          'pt-br': 'Sondagem adversária na sub-rede: firewall nftables default-deny reduz superfície para apenas SSHv2 endurecido (TCP/22)',
+          en: 'Adversary subnet probe: default-deny nftables firewall shrinks surface to hardened SSHv2 (TCP/22) only',
+          es: 'Sondeo adversario en subred: firewall nftables default-deny reduce superficie únicamente a SSHv2 endurecido (TCP/22)'
+        },
+        threatBlocked: false
+      },
+      {
+        id: 'vuln_analysis',
+        icon: 'fas fa-magnifying-glass-chart',
+        title: { 'pt-br': 'Análise de Vulnerabilidades', en: 'Vulnerability Analysis', es: 'Análisis de Vulnerabilidades' },
+        tech: 'T1595.002 · T1135 (NSE/Nikto)',
+        what: {
+          'pt-br': 'Correlação de superfície com scripts Nmap NSE (--script vuln), auditoria HTTP com Nikto v2.6.1, enumeração RPC/NFS (rpcinfo / showmount -e) e SearchSploit offline.',
+          en: 'Attack surface correlation combining Nmap NSE (--script vuln), Nikto v2.6.1 web auditing, RPC/NFS enumeration (rpcinfo / showmount -e), and offline SearchSploit.',
+          es: 'Correlación de superficie combinando Nmap NSE (--script vuln), auditoría HTTP con Nikto v2.6.1, enumeración RPC/NFS (rpcinfo / showmount -e) y SearchSploit.'
+        },
+        mechanism: {
+          'pt-br': 'Classificação de risco por CVE, CWE e CVSS v3.1: 31 achados HTTP no Nikto (TRACE, /phpinfo.php, sem CSP/HSTS) + exportação NFS raiz global (/ *).',
+          en: 'Risk scoring by CVE, CWE, and CVSS v3.1: 31 Nikto HTTP items (TRACE, /phpinfo.php, missing CSP/HSTS) + unrestricted global NFS root export (/ *).',
+          es: 'Clasificación de riesgo por CVE, CWE y CVSS v3.1: 31 hallazgos Nikto HTTP (TRACE, /phpinfo.php, sin CSP/HSTS) + exportación NFS raíz global (/ *).'
+        },
+        safeResult: {
+          'pt-br': '4 achados críticos/altos priorizados: vsFTPd 2.3.4 (CVSS 9.8), NFS / * (9.8), distccd RCE (9.3) e SUID nmap (7.8)',
+          en: '4 Critical/High findings prioritized: vsFTPd 2.3.4 (CVSS 9.8), NFS / * (9.8), distccd RCE (9.3), and SUID nmap (7.8)',
+          es: '4 hallazgos críticos/altos priorizados: vsFTPd 2.3.4 (CVSS 9.8), NFS / * (9.8), distccd RCE (9.3) y SUID nmap (7.8)'
+        },
+        threatResult: {
+          'pt-br': 'Varredura pós-hardening detecta serviços legados removidos, HTTP TRACE/phpinfo desabilitados e NFS revogado',
+          en: 'Post-hardening scan sees legacy services purged, HTTP TRACE/phpinfo disabled, and NFS root export revoked',
+          es: 'Escaneo post-bastionado detecta servicios legados purgados, HTTP TRACE/phpinfo deshabilitados y NFS revocado'
+        },
+        threatBlocked: false
+      },
+      {
+        id: 'initial_access',
+        icon: 'fas fa-bolt',
+        title: { 'pt-br': 'Acesso Inicial (RCE)', en: 'Initial Access (RCE)', es: 'Acceso Inicial (RCE)' },
+        tech: 'T1190 · T1195.002 (CVSS 9.8)',
+        what: {
+          'pt-br': 'Validação controlada de execução remota não autenticada em distccd (TCP/3632, CVE-2004-2687), backdoor supply-chain vsFTPd 2.3.4 (CVE-2011-2523) e NFS / * (CWE-732).',
+          en: 'Controlled validation of unauthenticated RCE on distccd (TCP/3632, CVE-2004-2687), vsFTPd 2.3.4 supply-chain backdoor (CVE-2011-2523), and NFS / * (CWE-732).',
+          es: 'Validación controlada de RCE sin autenticación en distccd (TCP/3632, CVE-2004-2687), backdoor vsFTPd 2.3.4 (CVE-2011-2523) y NFS / * (CWE-732).'
+        },
+        mechanism: {
+          'pt-br': 'distccd exposto com --allow 0.0.0.0/0 fornece ponto de apoio realista sem privilégios (uid=1/daemon via socket TCP/4444) para validar escalada local.',
+          en: 'distccd exposed with --allow 0.0.0.0/0 provides a realistic unprivileged foothold (uid=1/daemon over TCP/4444) to evaluate local privilege escalation.',
+          es: 'distccd expuesto con --allow 0.0.0.0/0 entrega un punto de apoyo realista sin privilegios (uid=1/daemon en TCP/4444) para evaluar escalada local.'
+        },
+        safeResult: {
+          'pt-br': 'Foothold controlado validado: uid=1(daemon) via TCP/3632 → bind TCP/4444 + NSE confirmando vsFTPd root backdoor',
+          en: 'Controlled foothold validated: uid=1(daemon) via TCP/3632 → bind TCP/4444 + NSE confirming vsFTPd root backdoor',
+          es: 'Punto de apoyo validado: uid=1(daemon) vía TCP/3632 → bind TCP/4444 + NSE confirmando backdoor root en vsFTPd'
+        },
+        threatResult: {
+          'pt-br': 'ACESSO BLOQUEADO! distccd/vsftpd purgados, porta 4444 filtrada por nftables e SIEM alertado via auditd!',
+          en: 'ACCESS BLOCKED! distccd/vsftpd purged, TCP/4444 dropped by nftables, and SIEM alerted via auditd!',
+          es: '¡ACCESO BLOQUEADO! distccd/vsftpd purgados, puerto 4444 filtrado por nftables y alerta SIEM vía auditd!'
+        },
+        threatBlocked: true,
+        threatExplanation: {
+          'pt-br': 'Cadeia de Intrusão Neutralizada na Origem! Com a execução do Playbook P1 (apt-get purge vsftpd distcc, revogação de /etc/exports e política nftables default-deny para ingress/egress), nenhuma conexão em TCP/3632, TCP/21, TCP/2049 ou bind TCP/4444 foi estabelecida. Qualquer tentativa de shell por conta de serviço (uid < 1000) dispara alerta imediato no auditd/SIEM.',
+          en: 'Kill Chain Neutralized at Initial Access! With Playbook P1 enforced (apt-get purge vsftpd distcc, /etc/exports revoked, and default-deny nftables ingress/egress rules), zero connections succeed on TCP/3632, TCP/21, TCP/2049, or TCP/4444. Any service account (uid < 1000) spawning an interpreter triggers an immediate auditd/SIEM alert.',
+          es: '¡Cadena de Intrusión Neutralizada en el Origen! Con el Playbook P1 activo (apt-get purge vsftpd distcc, revocación de /etc/exports y política nftables default-deny), se bloquea todo acceso a TCP/3632, TCP/21, TCP/2049 y TCP/4444, alertando al SIEM vía auditd ante cualquier ejecución anómala de cuentas de servicio.'
+        }
+      },
+      {
+        id: 'privesc_post',
+        icon: 'fas fa-user-ninja',
+        title: { 'pt-br': 'Escalada SUID & Sanitização', en: 'SUID PrivEsc & Sanitization', es: 'Escalada SUID y Sanitización' },
+        tech: 'T1548.001 · T1005 (CVSS 7.8)',
+        what: {
+          'pt-br': 'Enumeração interna de binários SUID (find / -perm -4000) revelando /usr/bin/nmap v4.53 com SetUID root, elevando uid=1(daemon) para euid=0(root).',
+          en: 'Internal SUID binary auditing (find / -perm -4000) identifying /usr/bin/nmap v4.53 owned by root with SetUID enabled, elevating uid=1(daemon) to euid=0(root).',
+          es: 'Auditoría interna de binarios SUID (find / -perm -4000) detectando /usr/bin/nmap v4.53 con SetUID root, elevando uid=1(daemon) a euid=0(root).'
+        },
+        mechanism: {
+          'pt-br': 'Política Zero Credentials Exposed: prova de leitura em /root e /etc/shadow realizada com awk mascarando todos os hashes inline como [REDACTED_HASH].',
+          en: 'Zero Credentials Exposed policy: /root and /etc/shadow read verification executed via awk masking every password hash inline as [REDACTED_HASH].',
+          es: 'Política Cero Credenciales Expuestas: verificación de lectura en /root y /etc/shadow usando awk para enmascarar todos los hashes como [REDACTED_HASH].'
+        },
+        safeResult: {
+          'pt-br': 'Escalada confirmada: euid=0(root) via SUID nmap • /etc/shadow validado com [REDACTED_HASH] (zero credenciais vazadas)',
+          en: 'Escalation confirmed: euid=0(root) via SUID nmap • /etc/shadow verified with [REDACTED_HASH] (zero leaked secrets)',
+          es: 'Escalada confirmada: euid=0(root) vía SUID nmap • /etc/shadow verificado con [REDACTED_HASH] (cero secretos expuestos)'
+        },
+        threatResult: {
+          'pt-br': 'Etapa inalcançável: acesso inicial bloqueado e bit SUID removido via chmod u-s /usr/bin/nmap',
+          en: 'Stage unreachable: initial access blocked and SUID bit stripped via chmod u-s /usr/bin/nmap',
+          es: 'Etapa inalcanzable: acceso inicial bloqueado y bit SUID eliminado con chmod u-s /usr/bin/nmap'
+        },
+        threatBlocked: false
+      },
+      {
+        id: 'blueteam_triage',
+        icon: 'fas fa-microscope',
+        title: { 'pt-br': 'Triagem Forense Blue Team', en: 'Blue Team Forensic Triage', es: 'Triaje Forense Blue Team' },
+        tech: '/proc/7799 · syslog · auditd',
+        what: {
+          'pt-br': 'Correlação defensiva comparando administrador legítimo (sshd) versus intrusão (distccd + SUID), inspecionando ps/pstree, netstat, /proc/7799 e /var/log.',
+          en: 'Defensive correlation contrasting legitimate sshd administration against distccd + SUID intrusion across ps/pstree, netstat, /proc/7799, and /var/log.',
+          es: 'Correlación defensiva contrastando administración legítima (sshd) frente a intrusión (distccd + SUID) en ps/pstree, netstat, /proc/7799 y /var/log.'
+        },
+        mechanism: {
+          'pt-br': '0 eventos gravados em /var/log/auth.log (bypass de PAM). Atribuição exata via PPid: 1 (/usr/bin/perl em /tmp), socket :4444 e FD 2 → /tmp/distcc_165f85cf.stderr (deleted).',
+          en: '0 events recorded in /var/log/auth.log (PAM bypass). Exact attribution via PPid: 1 (/usr/bin/perl in /tmp), :4444 socket, and FD 2 → /tmp/distcc_165f85cf.stderr (deleted).',
+          es: '0 eventos registrados en /var/log/auth.log (bypass de PAM). Atribución exacta vía PPid: 1 (/usr/bin/perl en /tmp), socket :4444 y FD 2 → /tmp/distcc_165f85cf.stderr (deleted).'
+        },
+        safeResult: {
+          'pt-br': 'Atribuição 100% comprovada via /proc/7799/fd + syslog e Playbook P1/P2/auditd entregue para remediação completa',
+          en: '100% vector attribution proven via /proc/7799/fd + syslog with prioritized P1/P2/auditd remediation playbook delivered',
+          es: 'Atribución 100% demostrada vía /proc/7799/fd + syslog junto al playbook priorizado P1/P2/auditd de remediación'
+        },
+        threatResult: {
+          'pt-br': 'Telemetria contínua ativa: auditctl -a always,exit -F auid<1000 garante visibilidade total no SIEM',
+          en: 'Continuous telemetry active: auditctl -a always,exit -F auid<1000 ensures full SIEM process visibility',
+          es: 'Telemetría continua activa: auditctl -a always,exit -F auid<1000 garantiza visibilidad total en el SIEM'
+        },
+        threatBlocked: false
+      }
+    ]
+  },
+
   // 1. Insegus Pipeline — DevSecOps & Software Supply Chain Security
   'cyber-pai4': {
     id: 'cyber-pai4',
